@@ -11,12 +11,20 @@ from .views import (
     ChangePasswordView,
     CsrfTokenView,
     CurrentUserView,
+    InitialSetupView,
     LoginView,
     LogoutView,
+    SignupView,
 )
 
 urlpatterns = [
     path("csrf/", CsrfTokenView.as_view(), name="csrf-token"),
+    path("signup/", SignupView.as_view(), name="signup"),
+    path(
+        "initial-setup/",
+        InitialSetupView.as_view(),
+        name="initial-setup",
+    ),
     path("login/", LoginView.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path(
@@ -26,6 +34,281 @@ urlpatterns = [
     ),
     path("me/", CurrentUserView.as_view(), name="current-user"),
 ]
+
+
+@override_settings(ROOT_URLCONF=__name__)
+class SignupViewTests(TestCase):
+    def setUp(self):
+        self.client = Client(enforce_csrf_checks=True)
+        csrf_response = self.client.get("/csrf/")
+        self.csrf_token = csrf_response.json()["csrfToken"]
+
+    @staticmethod
+    def valid_signup_data():
+        return {
+            "first_name": "John",
+            "last_name": "Smith",
+            "email": "john@example.com",
+            "password": "StrongPassword123!",
+            "confirm_password": "StrongPassword123!",
+        }
+
+    def post_signup(self, data, csrf_token=None):
+        headers = {}
+        if csrf_token is not None:
+            headers["HTTP_X_CSRFTOKEN"] = csrf_token
+
+        return self.client.post(
+            "/signup/",
+            data=json.dumps(data),
+            content_type="application/json",
+            **headers,
+        )
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_valid_signup_creates_patient_account_without_logging_in(
+        self,
+        rate_limiter_class,
+    ):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        response = self.post_signup(
+            self.valid_signup_data(),
+            csrf_token=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            response.json(),
+            {"detail": "Account created successfully. Please log in."},
+        )
+
+        user_model = get_user_model()
+        self.assertEqual(user_model.objects.count(), 1)
+        user = user_model.objects.get(email="john@example.com")
+        self.assertEqual(user.first_name, "John")
+        self.assertEqual(user.last_name, "Smith")
+        self.assertTrue(user.is_active)
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertTrue(user.check_password("StrongPassword123!"))
+        self.assertFalse(user.groups.exists())
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertNotIn("password", response.json())
+        rate_limiter_class.return_value.record_attempt.assert_called_once_with("127.0.0.1")
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_signup_normalizes_email(self, rate_limiter_class):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        data = self.valid_signup_data()
+        data["email"] = "  JOHN@EXAMPLE.COM  "
+
+        response = self.post_signup(data, csrf_token=self.csrf_token)
+
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(get_user_model().objects.filter(email="john@example.com").exists())
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_duplicate_email_returns_conflict(self, rate_limiter_class):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        get_user_model().objects.create_user(
+            email="john@example.com",
+            password="ExistingPassword123!",
+        )
+
+        response = self.post_signup(
+            self.valid_signup_data(),
+            csrf_token=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "email_already_registered",
+        )
+        self.assertEqual(get_user_model().objects.count(), 1)
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_mismatched_password_confirmation_returns_validation_error(
+        self,
+        rate_limiter_class,
+    ):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        data = self.valid_signup_data()
+        data["confirm_password"] = "DifferentPassword456!"
+
+        response = self.post_signup(data, csrf_token=self.csrf_token)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "validation_error",
+        )
+        self.assertIn(
+            "confirm_password",
+            response.json()["error"]["details"],
+        )
+        self.assertFalse(get_user_model().objects.exists())
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_invalid_email_returns_validation_error(self, rate_limiter_class):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        data = self.valid_signup_data()
+        data["email"] = "not-an-email"
+
+        response = self.post_signup(data, csrf_token=self.csrf_token)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "validation_error",
+        )
+        self.assertIn("email", response.json()["error"]["details"])
+        self.assertFalse(get_user_model().objects.exists())
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_missing_required_field_returns_validation_error(
+        self,
+        rate_limiter_class,
+    ):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        data = self.valid_signup_data()
+        data.pop("first_name")
+
+        response = self.post_signup(data, csrf_token=self.csrf_token)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "validation_error",
+        )
+        self.assertIn("first_name", response.json()["error"]["details"])
+        self.assertFalse(get_user_model().objects.exists())
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_public_signup_cannot_assign_privileged_user_flags(
+        self,
+        rate_limiter_class,
+    ):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        data = self.valid_signup_data()
+        data.update(
+            {
+                "is_staff": True,
+                "is_superuser": True,
+                "is_active": False,
+                "groups": ["Administrators"],
+            }
+        )
+
+        response = self.post_signup(data, csrf_token=self.csrf_token)
+
+        self.assertEqual(response.status_code, 201)
+        user = get_user_model().objects.get(email="john@example.com")
+        self.assertTrue(user.is_active)
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertFalse(user.groups.exists())
+
+    def test_missing_csrf_token_is_rejected(self):
+        response = self.post_signup(self.valid_signup_data())
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_invalid_csrf_token_is_rejected(self):
+        response = self.post_signup(
+            self.valid_signup_data(),
+            csrf_token="invalid-csrf-token",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(get_user_model().objects.exists())
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_malformed_json_returns_invalid_json_error(self, rate_limiter_class):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        response = self.client.post(
+            "/signup/",
+            data="{invalid-json",
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "invalid_json",
+        )
+        self.assertFalse(get_user_model().objects.exists())
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_non_object_json_returns_invalid_request_error(
+        self,
+        rate_limiter_class,
+    ):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        response = self.client.post(
+            "/signup/",
+            data=json.dumps(["john@example.com", "password"]),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "invalid_request",
+        )
+        self.assertFalse(get_user_model().objects.exists())
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_rate_limited_signup_returns_429_with_retry_after(
+        self,
+        rate_limiter_class,
+    ):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        rate_limiter = rate_limiter_class.return_value
+        rate_limiter.is_limited.return_value = True
+        rate_limiter.get_retry_after.return_value = 120
+
+        response = self.post_signup(
+            self.valid_signup_data(),
+            csrf_token=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "rate_limit_exceeded",
+        )
+        self.assertEqual(response["Retry-After"], "120")
+        rate_limiter.record_attempt.assert_not_called()
+        self.assertFalse(get_user_model().objects.exists())
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_rate_limit_backend_failure_returns_503(self, rate_limiter_class):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        rate_limiter_class.return_value.is_limited.side_effect = RateLimitBackendUnavailable
+
+        response = self.post_signup(
+            self.valid_signup_data(),
+            csrf_token=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "rate_limit_unavailable",
+        )
+        self.assertFalse(get_user_model().objects.exists())
+
+    @patch("apps.accounts.views.SignupRateLimiter")
+    def test_get_method_is_not_allowed(self, rate_limiter_class):
+        rate_limiter_class.return_value.is_limited.return_value = False
+        response = self.client.get("/signup/")
+
+        self.assertEqual(response.status_code, 405)
+        self.assertFalse(get_user_model().objects.exists())
 
 
 @override_settings(ROOT_URLCONF=__name__)
@@ -856,3 +1139,218 @@ class CurrentUserViewTests(TestCase):
         response = self.client.post("/me/")
 
         self.assertEqual(response.status_code, 405)
+
+
+@override_settings(
+    ROOT_URLCONF=__name__,
+    HMS_BOOTSTRAP_SECRET="test-installation-secret",
+)
+class InitialSetupViewTests(TestCase):
+    def setUp(self):
+        self.client = Client(enforce_csrf_checks=True)
+
+        csrf_response = self.client.get("/csrf/")
+        self.csrf_token = csrf_response.json()["csrfToken"]
+
+    @staticmethod
+    def valid_setup_data():
+        return {
+            "first_name": "Initial",
+            "last_name": "Administrator",
+            "email": "admin@example.com",
+            "password": "StrongAdminPassword123!",
+            "confirm_password": "StrongAdminPassword123!",
+            "bootstrap_secret": "test-installation-secret",
+        }
+
+    def post_initial_setup(self, data, csrf_token=None):
+        headers = {}
+
+        if csrf_token is not None:
+            headers["HTTP_X_CSRFTOKEN"] = csrf_token
+
+        return self.client.post(
+            "/initial-setup/",
+            data=json.dumps(data),
+            content_type="application/json",
+            **headers,
+        )
+
+    def test_get_reports_initial_setup_is_available_without_users(self):
+        response = self.client.get("/initial-setup/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"available": True})
+
+    def test_get_reports_initial_setup_unavailable_when_user_exists(self):
+        get_user_model().objects.create_user(
+            email="existing@hospital.com",
+            password="ExistingPassword123!",
+        )
+
+        response = self.client.get("/initial-setup/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"available": False})
+
+    def test_valid_initial_setup_creates_first_superuser(self):
+        response = self.post_initial_setup(
+            self.valid_setup_data(),
+            csrf_token=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertIn("detail", response.json())
+
+        user_model = get_user_model()
+        self.assertEqual(user_model.objects.count(), 1)
+
+        user = user_model.objects.get(email="admin@example.com")
+        self.assertEqual(user.first_name, "Initial")
+        self.assertEqual(user.last_name, "Administrator")
+        self.assertTrue(user.is_active)
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.check_password("StrongAdminPassword123!"))
+
+        self.assertNotIn("password", response.json())
+
+    def test_initial_setup_normalizes_email(self):
+        data = self.valid_setup_data()
+        data["email"] = "  ADMIN@EXAMPLE.COM  "
+
+        response = self.post_initial_setup(
+            data,
+            csrf_token=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(get_user_model().objects.filter(email="admin@example.com").exists())
+
+    def test_second_initial_setup_attempt_returns_conflict(self):
+        get_user_model().objects.create_user(
+            email="existing@hospital.com",
+            password="ExistingPassword123!",
+        )
+
+        response = self.post_initial_setup(
+            self.valid_setup_data(),
+            csrf_token=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "initial_setup_completed",
+        )
+        self.assertEqual(get_user_model().objects.count(), 1)
+
+    def test_mismatched_password_confirmation_returns_validation_error(self):
+        data = self.valid_setup_data()
+        data["confirm_password"] = "DifferentPassword456!"
+
+        response = self.post_initial_setup(
+            data,
+            csrf_token=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "validation_error",
+        )
+        self.assertIn(
+            "confirm_password",
+            response.json()["error"]["details"],
+        )
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_missing_required_field_returns_validation_error(self):
+        data = self.valid_setup_data()
+        data.pop("first_name")
+
+        response = self.post_initial_setup(
+            data,
+            csrf_token=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "validation_error",
+        )
+        self.assertIn("first_name", response.json()["error"]["details"])
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_invalid_email_returns_validation_error(self):
+        data = self.valid_setup_data()
+        data["email"] = "not-an-email"
+
+        response = self.post_initial_setup(
+            data,
+            csrf_token=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "validation_error",
+        )
+        self.assertIn("email", response.json()["error"]["details"])
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_missing_csrf_token_is_rejected(self):
+        response = self.post_initial_setup(self.valid_setup_data())
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_invalid_csrf_token_is_rejected(self):
+        response = self.post_initial_setup(
+            self.valid_setup_data(),
+            csrf_token="invalid-csrf-token",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_malformed_json_returns_invalid_json_error(self):
+        response = self.client.post(
+            "/initial-setup/",
+            data="{invalid-json",
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "invalid_json",
+        )
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_non_object_json_returns_invalid_request_error(self):
+        response = self.client.post(
+            "/initial-setup/",
+            data=json.dumps(["admin@example.com", "password"]),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["error"]["code"],
+            "invalid_request",
+        )
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_unsupported_method_returns_405_with_valid_csrf_token(self):
+        response = self.client.put(
+            "/initial-setup/",
+            data=json.dumps(self.valid_setup_data()),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=self.csrf_token,
+        )
+
+        self.assertEqual(response.status_code, 405)
+        self.assertFalse(get_user_model().objects.exists())

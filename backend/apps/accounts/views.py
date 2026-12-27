@@ -13,15 +13,24 @@ from rest_framework.views import APIView
 from .rate_limiter import (
     LoginRateLimiter,
     RateLimitBackendUnavailable,
+    SignupRateLimiter,
 )
 from .serializers import (
     ChangePasswordSerializer,
+    InitialSetupSerializer,
     LoginSerializer,
+    PatientSignupSerializer,
 )
 from .services import (
+    InitialSetupAlreadyCompletedError,
+    InvalidBootstrapSecretError,
     InvalidCurrentPasswordError,
+    SignupEmailAlreadyExistsError,
     authenticate_user,
     change_user_password,
+    create_initial_superuser,
+    create_patient_account,
+    is_initial_setup_available,
     logout_user,
 )
 
@@ -84,6 +93,18 @@ class CsrfTokenResponseSchemaSerializer(serializers.Serializer):
     csrfToken = serializers.CharField()
 
 
+class InitialSetupAvailabilitySchemaSerializer(serializers.Serializer):
+    """Document whether initial administrator setup is available."""
+
+    available = serializers.BooleanField()
+
+
+class InitialSetupResponseSchemaSerializer(serializers.Serializer):
+    """Document a successful initial administrator setup response."""
+
+    detail = serializers.CharField()
+
+
 def serialize_user(user):
     """Return the public authentication data for a user."""
 
@@ -104,14 +125,16 @@ def serialize_user(user):
     }
 
 
-def rate_limit_unavailable_response():
+def rate_limit_unavailable_response(
+    message="Login is temporarily unavailable. Please try again later.",
+):
     """Return a controlled response when rate limiting is unavailable."""
 
     return Response(
         {
             "error": {
                 "code": "rate_limit_unavailable",
-                "message": ("Login is temporarily unavailable. Please try again later."),
+                "message": message,
             },
         },
         status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -163,7 +186,7 @@ class CsrfTokenView(APIView):
         responses={
             200: CsrfTokenResponseSchemaSerializer,
         },
-        description=("Initialize CSRF protection and return a masked CSRF token."),
+        description="Initialize CSRF protection and return a masked CSRF token.",
     )
     def get(self, request):
         return Response(
@@ -315,6 +338,133 @@ class LoginView(APIView):
 
 
 @method_decorator(csrf_protect, name="dispatch")
+class SignupView(APIView):
+    """
+    Register a public patient/customer account.
+
+    Signup is available without authentication but requires CSRF
+    verification and is rate-limited by client IP.
+
+    New accounts receive no staff or administrator privileges.
+    Registration does not create a clinical patient record
+    or automatically authenticate the new user.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        request=PatientSignupSerializer,
+        responses={
+            201: DetailResponseSchemaSerializer,
+            400: OpenApiResponse(
+                description="Invalid JSON or validation error.",
+            ),
+            403: OpenApiResponse(
+                description="CSRF verification failed.",
+            ),
+            409: OpenApiResponse(
+                description="An account with this email already exists.",
+            ),
+            429: OpenApiResponse(
+                description="Signup rate limit exceeded.",
+            ),
+            503: OpenApiResponse(
+                description="Signup rate-limiting service unavailable.",
+            ),
+        },
+        description=(
+            "Register a standard patient/customer account. "
+            "The user must log in separately after registration."
+        ),
+    )
+    def post(self, request):
+        django_request = request._request
+        ip_address = django_request.META.get(
+            "REMOTE_ADDR",
+            "unknown",
+        )
+
+        rate_limiter = SignupRateLimiter()
+
+        try:
+            if rate_limiter.is_limited(ip_address):
+                retry_after = rate_limiter.get_retry_after(
+                    ip_address,
+                )
+
+                response = Response(
+                    {
+                        "error": {
+                            "code": "rate_limit_exceeded",
+                            "message": ("Too many signup attempts. Please try again later."),
+                        },
+                    },
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+
+                response["Retry-After"] = str(
+                    max(1, retry_after),
+                )
+
+                return response
+
+            # Count every signup submission, including invalid payloads.
+            rate_limiter.record_attempt(ip_address)
+
+        except RateLimitBackendUnavailable:
+            return rate_limit_unavailable_response(
+                "Signup is temporarily unavailable. Please try again later.",
+            )
+
+        data, error_response = parse_json_body(request)
+
+        if error_response is not None:
+            return error_response
+
+        serializer = PatientSignupSerializer(data=data)
+
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "error": {
+                        "code": "validation_error",
+                        "message": "The submitted data is invalid.",
+                        "details": serializer.errors,
+                    },
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        validated_data = serializer.validated_data
+
+        try:
+            create_patient_account(
+                email=validated_data["email"],
+                password=validated_data["password"],
+                first_name=validated_data["first_name"],
+                last_name=validated_data["last_name"],
+            )
+        except SignupEmailAlreadyExistsError:
+            return Response(
+                {
+                    "error": {
+                        "code": "email_already_registered",
+                        "message": ("An account with this email address already exists."),
+                    },
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {
+                "detail": "Account created successfully. Please log in.",
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+@method_decorator(csrf_protect, name="dispatch")
 class LogoutView(APIView):
     """Invalidate the current user's session."""
 
@@ -447,4 +597,115 @@ class CurrentUserView(APIView):
                 "user": serialize_user(request.user),
             },
             status=status.HTTP_200_OK,
+        )
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class InitialSetupView(APIView):
+    """
+    Check and perform the one-time initial Super Admin setup.
+
+    Setup availability is public information. The creation service
+    independently enforces the one-time restriction under a database lock.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        responses={
+            200: InitialSetupAvailabilitySchemaSerializer,
+        },
+        description=(
+            "Return whether the first HMS administrator can be created. "
+            "This endpoint does not reserve setup availability."
+        ),
+    )
+    def get(self, request):
+        return Response(
+            {
+                "available": is_initial_setup_available(),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    @extend_schema(
+        request=InitialSetupSerializer,
+        responses={
+            201: InitialSetupResponseSchemaSerializer,
+            400: OpenApiResponse(
+                description=("Invalid JSON, validation error, or invalid bootstrap secret."),
+            ),
+            403: OpenApiResponse(
+                description="CSRF verification failed.",
+            ),
+            409: OpenApiResponse(
+                description=("Initial administrator setup has already been completed."),
+            ),
+        },
+        description=(
+            "Create the first HMS Super Admin. This operation is available "
+            "only while the user table is empty and requires the installation "
+            "bootstrap secret."
+        ),
+    )
+    def post(self, request):
+        data, error_response = parse_json_body(request)
+
+        if error_response is not None:
+            return error_response
+
+        serializer = InitialSetupSerializer(data=data)
+
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "error": {
+                        "code": "validation_error",
+                        "message": "The submitted data is invalid.",
+                        "details": serializer.errors,
+                    },
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        validated_data = serializer.validated_data
+
+        try:
+            create_initial_superuser(
+                email=validated_data["email"],
+                password=validated_data["password"],
+                first_name=validated_data["first_name"],
+                last_name=validated_data["last_name"],
+                bootstrap_secret=validated_data["bootstrap_secret"],
+            )
+        except InvalidBootstrapSecretError:
+            return Response(
+                {
+                    "error": {
+                        "code": "invalid_bootstrap_secret",
+                        "message": ("The installation bootstrap secret is invalid."),
+                    },
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except InitialSetupAlreadyCompletedError:
+            return Response(
+                {
+                    "error": {
+                        "code": "initial_setup_completed",
+                        "message": ("Initial administrator setup has already been completed."),
+                    },
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            {
+                "detail": (
+                    "Initial administrator created successfully. "
+                    "Please log in with your new credentials."
+                ),
+            },
+            status=status.HTTP_201_CREATED,
         )

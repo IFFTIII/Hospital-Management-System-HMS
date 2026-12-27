@@ -51,7 +51,9 @@ class LoginRateLimiter:
         except ValueError:
             raise
         except Exception as exc:
-            raise RateLimitBackendUnavailable("The login rate-limit cache is unavailable.") from exc
+            raise RateLimitBackendUnavailable(
+                "The rate-limit cache is unavailable.",
+            ) from exc
 
     def _hash_value(self, value):
         """Create a keyed digest without exposing the original value."""
@@ -117,7 +119,7 @@ class LoginRateLimiter:
                 return self._cache_call("incr", key)
             except ValueError as exc:
                 raise RateLimitBackendUnavailable(
-                    "The login rate-limit counter could not be updated."
+                    "The rate-limit counter could not be updated.",
                 ) from exc
 
     def is_limited(self, email, ip_address):
@@ -172,7 +174,7 @@ class LoginRateLimiter:
 
             if not isinstance(ttl, (int, float)) or ttl <= 0:
                 raise RateLimitBackendUnavailable(
-                    "The login rate-limit expiration could not be determined."
+                    "The rate-limit expiration could not be determined.",
                 )
 
             retry_after_values.append(int(ttl))
@@ -207,3 +209,57 @@ class LoginRateLimiter:
         )
 
         self._cache_call("delete", credential_key)
+
+
+class SignupRateLimiter(LoginRateLimiter):
+    """
+    Limit public account registration attempts by client IP.
+
+    Signup counters use a separate cache-key namespace and do not
+    affect login counters.
+    """
+
+    IP_LIMIT = 5
+    WINDOW_SECONDS = 900
+
+    def _get_ip_key(self, ip_address):
+        """Build the independent signup IP cache key."""
+
+        digest = self._hash_value(ip_address)
+
+        return f"hms:signup:ip:{digest}"
+
+    def is_limited(self, ip_address):
+        """Return whether the IP has reached its signup limit."""
+
+        return (
+            self._get_count(
+                self._get_ip_key(ip_address),
+            )
+            >= self.IP_LIMIT
+        )
+
+    def get_retry_after(self, ip_address):
+        """Return seconds until the signup limit expires."""
+
+        key = self._get_ip_key(ip_address)
+        attempts = self._get_count(key)
+
+        if attempts < self.IP_LIMIT:
+            return 0
+
+        ttl = self._cache_call("ttl", key)
+
+        if not isinstance(ttl, (int, float)) or ttl <= 0:
+            raise RateLimitBackendUnavailable(
+                "The signup rate-limit expiration could not be determined.",
+            )
+
+        return int(ttl)
+
+    def record_attempt(self, ip_address):
+        """Record one signup attempt."""
+
+        self._increment(
+            self._get_ip_key(ip_address),
+        )

@@ -39,10 +39,10 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault("is_superuser", False)
         extra_fields.setdefault("is_active", True)
 
-        if extra_fields.get("is_staff") is True:
+        if extra_fields.get("is_staff") is not False:
             raise ValueError("Regular users cannot be staff administrators.")
 
-        if extra_fields.get("is_superuser") is True:
+        if extra_fields.get("is_superuser") is not False:
             raise ValueError("Regular users cannot be superusers.")
 
         return self._create_user(

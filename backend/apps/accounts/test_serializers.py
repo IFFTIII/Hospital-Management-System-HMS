@@ -3,6 +3,7 @@ from django.test import override_settings
 
 from apps.accounts.serializers import (
     ChangePasswordSerializer,
+    InitialSetupSerializer,
     LoginSerializer,
 )
 
@@ -176,3 +177,115 @@ class TestChangePasswordSerializer:
         )
 
         assert serializer.is_valid()
+
+
+class TestInitialSetupSerializer:
+    @pytest.fixture(autouse=True)
+    def configure_bootstrap_secret(self, settings):
+        settings.HMS_BOOTSTRAP_SECRET = "test-installation-secret"
+
+    @staticmethod
+    def valid_data():
+        return {
+            "first_name": "Initial",
+            "last_name": "Administrator",
+            "email": "admin@example.com",
+            "bootstrap_secret": "test-installation-secret",
+            "password": "StrongAdminPassword123!",
+            "confirm_password": "StrongAdminPassword123!",
+        }
+
+    def test_valid_initial_setup_data_is_accepted(self):
+        serializer = InitialSetupSerializer(data=self.valid_data())
+
+        assert serializer.is_valid(), serializer.errors
+
+    def test_email_is_normalized_to_lowercase(self):
+        data = self.valid_data()
+        data["email"] = "  ADMIN@EXAMPLE.COM  "
+
+        serializer = InitialSetupSerializer(data=data)
+
+        assert serializer.is_valid(), serializer.errors
+        assert serializer.validated_data["email"] == "admin@example.com"
+
+    @pytest.mark.parametrize(
+        "field",
+        [
+            "first_name",
+            "last_name",
+            "email",
+            "bootstrap_secret",
+            "password",
+            "confirm_password",
+        ],
+    )
+    def test_required_fields_are_enforced(self, field):
+        data = self.valid_data()
+        data.pop(field)
+
+        serializer = InitialSetupSerializer(data=data)
+
+        assert not serializer.is_valid()
+        assert field in serializer.errors
+
+    def test_invalid_email_is_rejected(self):
+        data = self.valid_data()
+        data["email"] = "not-an-email"
+
+        serializer = InitialSetupSerializer(data=data)
+
+        assert not serializer.is_valid()
+        assert "email" in serializer.errors
+
+    def test_incorrect_bootstrap_secret_is_rejected(self):
+        data = self.valid_data()
+        data["bootstrap_secret"] = "incorrect-installation-secret"
+
+        serializer = InitialSetupSerializer(data=data)
+
+        assert not serializer.is_valid()
+        assert "bootstrap_secret" in serializer.errors
+
+    def test_empty_bootstrap_secret_is_rejected(self):
+        data = self.valid_data()
+        data["bootstrap_secret"] = ""
+
+        serializer = InitialSetupSerializer(data=data)
+
+        assert not serializer.is_valid()
+        assert "bootstrap_secret" in serializer.errors
+
+    @override_settings(HMS_BOOTSTRAP_SECRET="")
+    def test_missing_server_bootstrap_configuration_is_rejected(self):
+        serializer = InitialSetupSerializer(data=self.valid_data())
+
+        assert not serializer.is_valid()
+        assert "bootstrap_secret" in serializer.errors
+
+    def test_password_confirmation_must_match(self):
+        data = self.valid_data()
+        data["confirm_password"] = "DifferentPassword456!"
+
+        serializer = InitialSetupSerializer(data=data)
+
+        assert not serializer.is_valid()
+        assert "confirm_password" in serializer.errors
+
+    @override_settings(
+        AUTH_PASSWORD_VALIDATORS=[
+            {
+                "NAME": ("django.contrib.auth.password_validation.MinimumLengthValidator"),
+                "OPTIONS": {"min_length": 12},
+            },
+        ]
+    )
+    def test_django_password_policy_is_enforced(self):
+        data = self.valid_data()
+        data["password"] = "Short123!"
+        data["confirm_password"] = "Short123!"
+
+        serializer = InitialSetupSerializer(data=data)
+
+        assert not serializer.is_valid()
+        assert "password" in serializer.errors
