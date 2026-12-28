@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -50,12 +49,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [],
   );
 
-  const logout = useCallback(async (): Promise<void> => {
-    await AuthService.logout();
-
+  const clearAuthentication = useCallback((): void => {
     setUser(null);
     clearCsrfToken();
   }, []);
+
+  const logout = useCallback(async (): Promise<void> => {
+    await AuthService.logout();
+    clearAuthentication();
+  }, [clearAuthentication]);
 
   useEffect(() => {
     let isMounted = true;
@@ -92,9 +94,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isLoading,
       login,
       logout,
+      clearAuthentication,
       refreshUser,
     }),
-    [user, isLoading, login, logout, refreshUser],
+    [
+      user,
+      isLoading,
+      login,
+      logout,
+      clearAuthentication,
+      refreshUser,
+    ],
   );
 
   return (

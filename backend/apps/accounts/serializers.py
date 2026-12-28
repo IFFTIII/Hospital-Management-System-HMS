@@ -101,6 +101,103 @@ class ChangePasswordSerializer(serializers.Serializer):
         return attrs
 
 
+class ForgotPasswordSerializer(serializers.Serializer):
+    """
+    Validate a password-reset request.
+
+    Email addresses are normalized before the service processes them.
+    Account existence must never be disclosed by the API response.
+    """
+
+    email = serializers.EmailField(
+        required=True,
+        max_length=254,
+    )
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+
+class ResetPasswordSerializer(serializers.Serializer):
+    """
+    Validate a password-reset submission.
+
+    The backend service must verify the encoded user ID and reset token
+    before constructing this serializer. The verified user must be
+    supplied through serializer context.
+
+    Token validity and single-use enforcement belong to the service.
+    """
+
+    uid = serializers.CharField(
+        required=True,
+        write_only=True,
+        max_length=64,
+        trim_whitespace=False,
+        allow_blank=False,
+    )
+
+    token = serializers.CharField(
+        required=True,
+        write_only=True,
+        max_length=256,
+        trim_whitespace=False,
+        allow_blank=False,
+    )
+
+    new_password = serializers.CharField(
+        required=True,
+        write_only=True,
+        trim_whitespace=False,
+        allow_blank=False,
+    )
+
+    confirm_password = serializers.CharField(
+        required=True,
+        write_only=True,
+        trim_whitespace=False,
+        allow_blank=False,
+    )
+
+    def validate(self, attrs):
+        new_password = attrs["new_password"]
+        confirm_password = attrs["confirm_password"]
+
+        if new_password != confirm_password:
+            raise serializers.ValidationError(
+                {
+                    "confirm_password": [
+                        "The new password and confirmation do not match.",
+                    ],
+                }
+            )
+
+        user = self.context.get("user")
+
+        if user is None or not getattr(user, "is_authenticated", False):
+            raise serializers.ValidationError(
+                {
+                    "token": [
+                        "The password-reset request could not be validated.",
+                    ],
+                }
+            )
+
+        try:
+            validate_password(
+                new_password,
+                user=user,
+            )
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(
+                {
+                    "new_password": exc.messages,
+                }
+            ) from exc
+
+        return attrs
+
+
 class InitialSetupSerializer(serializers.Serializer):
     """
     Validate the initial HMS Super Admin registration.

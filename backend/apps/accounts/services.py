@@ -1,9 +1,22 @@
+import logging
 import secrets
 
 from django.conf import settings
-from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth import (
+    authenticate,
+    get_user_model,
+    login,
+    logout,
+)
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.mail import send_mail
 from django.db import IntegrityError, connection, transaction
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+
+logger = logging.getLogger(__name__)
 
 
 class InvalidCurrentPasswordError(Exception):
@@ -20,6 +33,10 @@ class InvalidBootstrapSecretError(Exception):
 
 class SignupEmailAlreadyExistsError(Exception):
     """Raised when a patient account email address is already registered."""
+
+
+class InvalidPasswordResetTokenError(Exception):
+    """Raised when a password-reset UID or token is invalid or expired."""
 
 
 def authenticate_user(*, request, email, password):
@@ -204,3 +221,180 @@ def change_user_password(
     )
 
     logout(request)
+
+
+def request_password_reset(*, email):
+    """
+    Send a password-reset email when an active account exists.
+
+    The caller must return the same generic API response regardless
+    of whether an account exists.
+
+    Reset tokens are delivered only through email and are never
+    returned from this service.
+
+    Email delivery failures are logged without exposing account
+    existence or SMTP details through the API response.
+    """
+
+    User = get_user_model()
+    normalized_email = email.strip().lower()
+
+    user = User.objects.filter(
+        email__iexact=normalized_email,
+        is_active=True,
+    ).first()
+
+    if user is None:
+        return
+
+    uid = urlsafe_base64_encode(
+        force_bytes(user.pk),
+    )
+
+    token = default_token_generator.make_token(user)
+
+    reset_url = (
+        f"{settings.HMS_FRONTEND_URL.rstrip('/')}/auth/reset-password?uid={uid}&token={token}"
+    )
+
+    message = (
+        "We received a request to reset your Hospital Management "
+        "System account password.\n\n"
+        "Use the link below to choose a new password:\n\n"
+        f"{reset_url}\n\n"
+        "If you did not request a password reset, you can ignore "
+        "this email.\n\n"
+        "For security, this link expires automatically."
+    )
+
+    try:
+        sent_count = send_mail(
+            subject="Reset your HMS account password",
+            message=message,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+
+        if sent_count != 1:
+            logger.warning(
+                "Password-reset email was not sent successfully. Django reported %s messages sent.",
+                sent_count,
+            )
+
+    except Exception:
+        logger.exception(
+            "Password-reset email delivery failed for user ID %s.",
+            user.pk,
+        )
+
+
+def _get_password_reset_user(*, uid, token):
+    """
+    Decode the submitted UID and verify its password-reset token.
+
+    Invalid, expired, reused and unknown-user tokens produce the
+    same service exception.
+    """
+
+    User = get_user_model()
+
+    try:
+        user_id = force_str(
+            urlsafe_base64_decode(uid),
+        )
+
+        user = User.objects.get(
+            pk=user_id,
+            is_active=True,
+        )
+    except (
+        TypeError,
+        ValueError,
+        OverflowError,
+        DjangoValidationError,
+        User.DoesNotExist,
+    ) as exc:
+        raise InvalidPasswordResetTokenError(
+            "The password-reset link is invalid or has expired.",
+        ) from exc
+
+    if not default_token_generator.check_token(user, token):
+        raise InvalidPasswordResetTokenError(
+            "The password-reset link is invalid or has expired.",
+        )
+
+    return user
+
+
+def get_password_reset_user(*, uid, token):
+    """
+    Return the verified user for reset-serializer password validation.
+
+    The caller must still invoke reset_user_password(), which verifies
+    the token again while holding a database row lock.
+    """
+
+    return _get_password_reset_user(
+        uid=uid,
+        token=token,
+    )
+
+
+@transaction.atomic
+def reset_user_password(
+    *,
+    uid,
+    token,
+    new_password,
+):
+    """
+    Reset a user's password using a valid, single-use token.
+
+    The user row is locked and the token is checked again inside
+    the transaction. Changing the password invalidates the token
+    and existing authenticated sessions.
+    """
+
+    User = get_user_model()
+
+    try:
+        user_id = force_str(
+            urlsafe_base64_decode(uid),
+        )
+
+        locked_user = User.objects.select_for_update().get(
+            pk=user_id,
+            is_active=True,
+        )
+    except (
+        TypeError,
+        ValueError,
+        OverflowError,
+        DjangoValidationError,
+        User.DoesNotExist,
+    ) as exc:
+        raise InvalidPasswordResetTokenError(
+            "The password-reset link is invalid or has expired.",
+        ) from exc
+
+    if not default_token_generator.check_token(
+        locked_user,
+        token,
+    ):
+        raise InvalidPasswordResetTokenError(
+            "The password-reset link is invalid or has expired.",
+        )
+
+    validate_password(
+        new_password,
+        user=locked_user,
+    )
+
+    locked_user.set_password(new_password)
+    locked_user.save(
+        update_fields=["password"],
+    )
+
+    return locked_user

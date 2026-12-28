@@ -2,7 +2,11 @@
 import { apiRequest } from "@/lib/api/api-client";
 
 import type {
+  ChangePasswordCredentials,
+  ChangePasswordResponse,
   CurrentUserResponse,
+  ForgotPasswordCredentials,
+  ForgotPasswordResponse,
   InitialSetupAvailabilityResponse,
   InitialSetupCredentials,
   InitialSetupResponse,
@@ -11,6 +15,8 @@ import type {
   LogoutResponse,
   PatientSignupCredentials,
   PatientSignupResponse,
+  ResetPasswordCredentials,
+  ResetPasswordResponse,
 } from "../types/auth.types";
 
 export class AuthService {
@@ -54,6 +60,42 @@ export class AuthService {
       `${this.BASE_PATH}/logout/`,
       {
         method: "POST",
+      },
+    );
+  }
+
+  static async changePassword(
+    credentials: ChangePasswordCredentials,
+  ): Promise<ChangePasswordResponse> {
+    return apiRequest<ChangePasswordResponse>(
+      `${this.BASE_PATH}/change-password/`,
+      {
+        method: "POST",
+        body: JSON.stringify(credentials),
+      },
+    );
+  }
+
+  static async forgotPassword(
+    credentials: ForgotPasswordCredentials,
+  ): Promise<ForgotPasswordResponse> {
+    return apiRequest<ForgotPasswordResponse>(
+      `${this.BASE_PATH}/forgot-password/`,
+      {
+        method: "POST",
+        body: JSON.stringify(credentials),
+      },
+    );
+  }
+
+  static async resetPassword(
+    credentials: ResetPasswordCredentials,
+  ): Promise<ResetPasswordResponse> {
+    return apiRequest<ResetPasswordResponse>(
+      `${this.BASE_PATH}/reset-password/`,
+      {
+        method: "POST",
+        body: JSON.stringify(credentials),
       },
     );
   }

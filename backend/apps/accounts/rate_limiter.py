@@ -263,3 +263,50 @@ class SignupRateLimiter(LoginRateLimiter):
         self._increment(
             self._get_ip_key(ip_address),
         )
+
+
+class PasswordResetRateLimiter(LoginRateLimiter):
+    """
+    Limit password-reset requests by client IP and email/IP combination.
+
+    Requests are counted independently of whether an account exists.
+    This helps prevent account enumeration through rate-limit behavior.
+    """
+
+    IP_LIMIT = 10
+    CREDENTIAL_LIMIT = 3
+    WINDOW_SECONDS = 900
+
+    def _get_ip_key(self, ip_address):
+        """Build the independent password-reset IP cache key."""
+
+        digest = self._hash_value(ip_address)
+
+        return f"hms:password_reset:ip:{digest}"
+
+    def _get_credential_key(self, email, ip_address):
+        """Build the password-reset email/IP cache key."""
+
+        normalized_email = email.strip().lower()
+
+        digest = self._hash_value(
+            f"{normalized_email}:{ip_address}",
+        )
+
+        return f"hms:password_reset:credential:{digest}"
+
+    def record_attempt(self, email, ip_address):
+        """
+        Record one password-reset request.
+
+        Call this for every request, regardless of account existence.
+        """
+
+        ip_key = self._get_ip_key(ip_address)
+        credential_key = self._get_credential_key(
+            email,
+            ip_address,
+        )
+
+        self._increment(ip_key)
+        self._increment(credential_key)

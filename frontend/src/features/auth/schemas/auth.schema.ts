@@ -1,8 +1,11 @@
 
 import type {
+  ChangePasswordCredentials,
+  ForgotPasswordCredentials,
   InitialSetupCredentials,
   LoginCredentials,
   PatientSignupCredentials,
+  ResetPasswordCredentials,
 } from "../types/auth.types";
 
 export type LoginValidationErrors = Partial<
@@ -17,18 +20,29 @@ export type PatientSignupValidationErrors = Partial<
   Record<keyof PatientSignupCredentials, string>
 >;
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export type ChangePasswordValidationErrors = Partial<
+  Record<keyof ChangePasswordCredentials, string>
+>;
+
+export type ForgotPasswordValidationErrors = Partial<
+  Record<keyof ForgotPasswordCredentials, string>
+>;
+
+export type ResetPasswordValidationErrors = Partial<
+  Record<keyof ResetPasswordCredentials, string>
+>;
+
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateLoginCredentials(
   credentials: LoginCredentials,
 ): LoginValidationErrors {
   const errors: LoginValidationErrors = {};
-
   const email = credentials.email.trim();
 
   if (!email) {
     errors.email = "Email address is required.";
-  } else if (!EMAIL_PATTERN.test(email)) {
+  } else if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
     errors.email = "Enter a valid email address.";
   }
 
@@ -43,7 +57,6 @@ export function validateInitialSetupCredentials(
   credentials: InitialSetupCredentials,
 ): InitialSetupValidationErrors {
   const errors: InitialSetupValidationErrors = {};
-
   const firstName = credentials.first_name.trim();
   const lastName = credentials.last_name.trim();
   const email = credentials.email.trim();
@@ -62,9 +75,7 @@ export function validateInitialSetupCredentials(
 
   if (!email) {
     errors.email = "Email address is required.";
-  } else if (email.length > 254) {
-    errors.email = "Email address cannot exceed 254 characters.";
-  } else if (!EMAIL_PATTERN.test(email)) {
+  } else if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
     errors.email = "Enter a valid email address.";
   }
 
@@ -78,10 +89,8 @@ export function validateInitialSetupCredentials(
 
   if (!credentials.confirm_password) {
     errors.confirm_password = "Please confirm your password.";
-  } else if (
-    credentials.password !== credentials.confirm_password
-  ) {
-    errors.confirm_password = "The passwords do not match.";
+  } else if (credentials.password !== credentials.confirm_password) {
+    errors.confirm_password = "Passwords do not match.";
   }
 
   return errors;
@@ -91,7 +100,6 @@ export function validatePatientSignupCredentials(
   credentials: PatientSignupCredentials,
 ): PatientSignupValidationErrors {
   const errors: PatientSignupValidationErrors = {};
-
   const firstName = credentials.first_name.trim();
   const lastName = credentials.last_name.trim();
   const email = credentials.email.trim();
@@ -110,9 +118,7 @@ export function validatePatientSignupCredentials(
 
   if (!email) {
     errors.email = "Email address is required.";
-  } else if (email.length > 254) {
-    errors.email = "Email address cannot exceed 254 characters.";
-  } else if (!EMAIL_PATTERN.test(email)) {
+  } else if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
     errors.email = "Enter a valid email address.";
   }
 
@@ -122,10 +128,73 @@ export function validatePatientSignupCredentials(
 
   if (!credentials.confirm_password) {
     errors.confirm_password = "Please confirm your password.";
+  } else if (credentials.password !== credentials.confirm_password) {
+    errors.confirm_password = "Passwords do not match.";
+  }
+
+  return errors;
+}
+
+export function validateChangePasswordCredentials(
+  credentials: ChangePasswordCredentials,
+): ChangePasswordValidationErrors {
+  const errors: ChangePasswordValidationErrors = {};
+
+  if (!credentials.current_password) {
+    errors.current_password = "Current password is required.";
+  }
+
+  if (!credentials.new_password) {
+    errors.new_password = "New password is required.";
+  }
+
+  if (!credentials.confirm_password) {
+    errors.confirm_password = "Please confirm your new password.";
+  } else if (credentials.new_password !== credentials.confirm_password) {
+    errors.confirm_password = "Passwords do not match.";
+  }
+
+  return errors;
+}
+
+export function validateForgotPasswordCredentials(
+  credentials: ForgotPasswordCredentials,
+): ForgotPasswordValidationErrors {
+  const errors: ForgotPasswordValidationErrors = {};
+  const email = credentials.email.trim();
+
+  if (!email) {
+    errors.email = "Email address is required.";
+  } else if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
+    errors.email = "Enter a valid email address.";
+  }
+
+  return errors;
+}
+
+export function validateResetPasswordCredentials(
+  credentials: ResetPasswordCredentials,
+): ResetPasswordValidationErrors {
+  const errors: ResetPasswordValidationErrors = {};
+
+  if (!credentials.uid.trim()) {
+    errors.uid = "The password-reset link is invalid.";
+  }
+
+  if (!credentials.token.trim()) {
+    errors.token = "The password-reset link is invalid or incomplete.";
+  }
+
+  if (!credentials.new_password) {
+    errors.new_password = "New password is required.";
+  }
+
+  if (!credentials.confirm_password) {
+    errors.confirm_password = "Please confirm your new password.";
   } else if (
-    credentials.password !== credentials.confirm_password
+    credentials.new_password !== credentials.confirm_password
   ) {
-    errors.confirm_password = "The passwords do not match.";
+    errors.confirm_password = "Passwords do not match.";
   }
 
   return errors;

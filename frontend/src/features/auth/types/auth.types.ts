@@ -32,6 +32,7 @@ export interface LogoutResponse {
 export interface ChangePasswordCredentials {
   current_password: string;
   new_password: string;
+  confirm_password: string;
 }
 
 export interface ChangePasswordResponse {
@@ -67,11 +68,31 @@ export interface InitialSetupResponse {
   detail: string;
 }
 
+export interface ForgotPasswordCredentials {
+  email: string;
+}
+
+export interface ForgotPasswordResponse {
+  detail: string;
+}
+
+export interface ResetPasswordCredentials {
+  uid: string;
+  token: string;
+  new_password: string;
+  confirm_password: string;
+}
+
+export interface ResetPasswordResponse {
+  detail: string;
+}
+
 export interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
   logout: () => Promise<void>;
+  clearAuthentication: () => void;
   refreshUser: () => Promise<void>;
 }

@@ -4,9 +4,11 @@ from .views import (
     ChangePasswordView,
     CsrfTokenView,
     CurrentUserView,
+    ForgotPasswordView,
     InitialSetupView,
     LoginView,
     LogoutView,
+    ResetPasswordView,
     SignupView,
 )
 
@@ -27,6 +29,16 @@ urlpatterns = [
         "signup/",
         SignupView.as_view(),
         name="signup",
+    ),
+    path(
+        "forgot-password/",
+        ForgotPasswordView.as_view(),
+        name="forgot-password",
+    ),
+    path(
+        "reset-password/",
+        ResetPasswordView.as_view(),
+        name="reset-password",
     ),
     path(
         "logout/",

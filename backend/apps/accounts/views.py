@@ -12,26 +12,33 @@ from rest_framework.views import APIView
 
 from .rate_limiter import (
     LoginRateLimiter,
+    PasswordResetRateLimiter,
     RateLimitBackendUnavailable,
     SignupRateLimiter,
 )
 from .serializers import (
     ChangePasswordSerializer,
+    ForgotPasswordSerializer,
     InitialSetupSerializer,
     LoginSerializer,
     PatientSignupSerializer,
+    ResetPasswordSerializer,
 )
 from .services import (
     InitialSetupAlreadyCompletedError,
     InvalidBootstrapSecretError,
     InvalidCurrentPasswordError,
+    InvalidPasswordResetTokenError,
     SignupEmailAlreadyExistsError,
     authenticate_user,
     change_user_password,
     create_initial_superuser,
     create_patient_account,
+    get_password_reset_user,
     is_initial_setup_available,
     logout_user,
+    request_password_reset,
+    reset_user_password,
 )
 
 
@@ -461,6 +468,222 @@ class SignupView(APIView):
                 "detail": "Account created successfully. Please log in.",
             },
             status=status.HTTP_201_CREATED,
+        )
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class ForgotPasswordView(APIView):
+    """
+    Request a password-reset email.
+
+    The response is identical whether or not an account exists.
+    Requests are rate-limited by client IP and normalized email.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        request=ForgotPasswordSerializer,
+        responses={
+            200: DetailResponseSchemaSerializer,
+            400: OpenApiResponse(
+                description="Invalid JSON or validation error.",
+            ),
+            403: OpenApiResponse(
+                description="CSRF verification failed.",
+            ),
+            429: OpenApiResponse(
+                description="Password-reset request rate limit exceeded.",
+            ),
+            503: OpenApiResponse(
+                description="Password-reset rate-limiting service unavailable.",
+            ),
+        },
+        description=(
+            "Request a password-reset email. The response does not reveal "
+            "whether an account exists for the submitted email address."
+        ),
+    )
+    def post(self, request):
+        django_request = request._request
+
+        data, error_response = parse_json_body(request)
+
+        if error_response is not None:
+            return error_response
+
+        serializer = ForgotPasswordSerializer(data=data)
+
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "error": {
+                        "code": "validation_error",
+                        "message": "The submitted data is invalid.",
+                        "details": serializer.errors,
+                    },
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        email = serializer.validated_data["email"]
+        ip_address = django_request.META.get(
+            "REMOTE_ADDR",
+            "unknown",
+        )
+
+        rate_limiter = PasswordResetRateLimiter()
+
+        try:
+            if rate_limiter.is_limited(email, ip_address):
+                retry_after = rate_limiter.get_retry_after(
+                    email,
+                    ip_address,
+                )
+
+                response = Response(
+                    {
+                        "error": {
+                            "code": "rate_limit_exceeded",
+                            "message": (
+                                "Too many password-reset requests. Please try again later."
+                            ),
+                        },
+                    },
+                    status=status.HTTP_429_TOO_MANY_REQUESTS,
+                )
+
+                response["Retry-After"] = str(
+                    max(1, retry_after),
+                )
+
+                return response
+
+            # Count every valid email submission, regardless of account existence.
+            rate_limiter.record_attempt(
+                email,
+                ip_address,
+            )
+
+        except RateLimitBackendUnavailable:
+            return rate_limit_unavailable_response(
+                "Password reset is temporarily unavailable. Please try again later.",
+            )
+
+        request_password_reset(email=email)
+
+        return Response(
+            {
+                "detail": (
+                    "If an account exists for this email address, "
+                    "a password-reset link has been sent."
+                ),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class ResetPasswordView(APIView):
+    """
+    Reset a user's password using a valid, single-use reset token.
+
+    The token is verified before password validation and is checked
+    again by the service during the password update.
+    """
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        request=ResetPasswordSerializer,
+        responses={
+            200: DetailResponseSchemaSerializer,
+            400: OpenApiResponse(
+                description=("Invalid or expired token, or password validation error."),
+            ),
+            403: OpenApiResponse(
+                description="CSRF verification failed.",
+            ),
+        },
+        description=(
+            "Reset a password using the UID and token received by email. "
+            "The token is not returned by this endpoint."
+        ),
+    )
+    def post(self, request):
+        data, error_response = parse_json_body(request)
+
+        if error_response is not None:
+            return error_response
+
+        uid = data.get("uid")
+        token = data.get("token")
+
+        if not isinstance(uid, str) or not isinstance(token, str):
+            return self.invalid_token_response()
+
+        try:
+            # IMPORTANT: Pass keyword arguments because the service
+            # function has a keyword-only signature.
+            user = get_password_reset_user(
+                uid=uid,
+                token=token,
+            )
+        except InvalidPasswordResetTokenError:
+            return self.invalid_token_response()
+
+        serializer = ResetPasswordSerializer(
+            data=data,
+            context={
+                "user": user,
+            },
+        )
+
+        if not serializer.is_valid():
+            return Response(
+                {
+                    "error": {
+                        "code": "validation_error",
+                        "message": "The submitted data is invalid.",
+                        "details": serializer.errors,
+                    },
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            reset_user_password(
+                uid=uid,
+                token=token,
+                new_password=serializer.validated_data["new_password"],
+            )
+        except InvalidPasswordResetTokenError:
+            return self.invalid_token_response()
+
+        return Response(
+            {
+                "detail": ("Password reset successfully. Please log in with your new password."),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    @staticmethod
+    def invalid_token_response():
+        """Return a generic response for invalid, expired, or reused tokens."""
+
+        return Response(
+            {
+                "error": {
+                    "code": "invalid_or_expired_reset_token",
+                    "message": (
+                        "This password-reset link is invalid or has expired. "
+                        "Please request a new password-reset link."
+                    ),
+                },
+            },
+            status=status.HTTP_400_BAD_REQUEST,
         )
 
 

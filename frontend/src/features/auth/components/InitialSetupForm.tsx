@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,6 +7,7 @@ import Link from "next/link";
 
 import { ApiError } from "@/lib/api/api-error";
 
+import { PasswordStrengthIndicator } from "./PasswordStrengthIndicator";
 import { validateInitialSetupCredentials } from "../schemas/auth.schema";
 import type { InitialSetupValidationErrors } from "../schemas/auth.schema";
 import { AuthService } from "../services/auth.service";
@@ -454,6 +456,9 @@ export function InitialSetupForm() {
             {showPassword ? "Hide" : "Show"}
           </button>
         </div>
+
+        <PasswordStrengthIndicator password={credentials.password} />
+
         {errors.password && (
           <p
             id="setup-password-error"

@@ -1,9 +1,10 @@
+
 "use client";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { ApiError } from "@/lib/api/api-error";
 
@@ -17,21 +18,23 @@ interface LoginCredentials {
 
 export function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login } = useAuth();
+
+  const passwordChanged = searchParams.get("passwordChanged") === "1";
 
   const [credentials, setCredentials] = useState<LoginCredentials>({
     email: "",
     password: "",
   });
-  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const [errors, setErrors] = useState<Record<string, string | undefined>>(
+    {},
+  );
   const [serverError, setServerError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  function handleChange(
-    field: keyof LoginCredentials,
-    value: string,
-  ): void {
+  function handleChange(field: keyof LoginCredentials, value: string): void {
     setCredentials((current) => ({
       ...current,
       [field]: value,
@@ -81,6 +84,19 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      {passwordChanged && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-(--secondary)/30 bg-(--secondary)/10 px-4 py-3"
+        >
+          <p className="text-sm font-medium text-(--foreground)">
+            Your password has been changed successfully. Please sign in
+            again using your new password.
+          </p>
+        </div>
+      )}
+
       <div className="space-y-2">
         <label
           htmlFor="login-email"
@@ -121,14 +137,12 @@ export function LoginForm() {
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-3">
-          <label
-            htmlFor="login-password"
-            className="block text-sm font-semibold text-(--foreground)"
-          >
-            Password
-          </label>
-        </div>
+        <label
+          htmlFor="login-password"
+          className="block text-sm font-semibold text-(--foreground)"
+        >
+          Password
+        </label>
 
         <div className="relative">
           <input
@@ -138,7 +152,9 @@ export function LoginForm() {
             autoComplete="current-password"
             placeholder="Enter your password"
             value={credentials.password}
-            onChange={(event) => handleChange("password", event.target.value)}
+            onChange={(event) =>
+              handleChange("password", event.target.value)
+            }
             disabled={isSubmitting}
             required
             aria-invalid={Boolean(errors.password)}
@@ -160,6 +176,15 @@ export function LoginForm() {
           >
             {showPassword ? "Hide" : "Show"}
           </button>
+        </div>
+
+        <div className="flex justify-end">
+          <Link
+            href="/auth/forgot-password"
+            className="text-sm font-semibold text-(--primary) transition-colors hover:text-(--secondary) focus-visible:rounded-sm"
+          >
+            Forgot password?
+          </Link>
         </div>
 
         {errors.password && (
@@ -220,8 +245,7 @@ export function LoginForm() {
         </Link>
 
         <p className="pt-2 text-sm text-(--muted)">
-          New patient?
-          {" "}
+          New patient?{" "}
           <Link
             href="/auth/signup"
             className="font-bold text-(--primary) transition-colors hover:text-(--secondary)"
