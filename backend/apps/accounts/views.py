@@ -5,11 +5,11 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers, status
-from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .authentication import HMSSessionAuthentication
 from .rate_limiter import (
     LoginRateLimiter,
     PasswordResetRateLimiter,
@@ -40,21 +40,6 @@ from .services import (
     request_password_reset,
     reset_user_password,
 )
-
-
-class HMSSessionAuthentication(SessionAuthentication):
-    """
-    Use Django session authentication with an explicit
-    authentication challenge for unauthenticated API requests.
-
-    This allows DRF to return HTTP 401 instead of HTTP 403
-    when authentication is required but no valid session exists.
-
-    SessionAuthentication retains its normal CSRF enforcement.
-    """
-
-    def authenticate_header(self, request):
-        return "Session"
 
 
 class UserDataSchemaSerializer(serializers.Serializer):

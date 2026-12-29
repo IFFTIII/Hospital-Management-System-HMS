@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -6,8 +5,13 @@ import { AuthShell } from "@/features/auth/components/AuthShell";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 
 export const metadata: Metadata = {
-  title: "Sign In | Hospital Management System",
-  description: "Securely sign in to the Hospital Management System.",
+  title: "Sign In | HMS",
+  description:
+    "Securely sign in to your Hospital Management System account to access your authorized hospital workspace.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function LoginPage() {

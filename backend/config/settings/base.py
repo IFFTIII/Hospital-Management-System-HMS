@@ -61,6 +61,7 @@ PASSWORD_RESET_TIMEOUT = env.int(
 INSTALLED_APPS = [
     # HMS applications
     "apps.accounts.apps.AccountsConfig",
+    "apps.organization.apps.OrganizationConfig",
     # Django applications
     "django.contrib.admin",
     "django.contrib.auth",

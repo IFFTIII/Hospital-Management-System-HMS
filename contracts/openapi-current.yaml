@@ -1,0 +1,826 @@
+openapi: 3.0.3
+info:
+  title: Hospital Management System API
+  version: 1.0.0
+  description: Versioned REST API for the Hospital Management System.
+paths:
+  /api/v1/auth/change-password/:
+    post:
+      operationId: auth_change_password_create
+      description: Change the authenticated user's password. The current session and
+        other existing sessions are invalidated.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponseSchema'
+          description: ''
+        '400':
+          description: Password validation failed or current password is incorrect.
+        '401':
+          description: Authentication is required.
+        '403':
+          description: CSRF verification failed.
+  /api/v1/auth/csrf/:
+    get:
+      operationId: auth_csrf_retrieve
+      description: Initialize CSRF protection and return a masked CSRF token.
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfTokenResponseSchema'
+          description: ''
+  /api/v1/auth/forgot-password/:
+    post:
+      operationId: auth_forgot_password_create
+      description: Request a password-reset email. The response does not reveal whether
+        an account exists for the submitted email address.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ForgotPassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ForgotPassword'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponseSchema'
+          description: ''
+        '400':
+          description: Invalid JSON or validation error.
+        '403':
+          description: CSRF verification failed.
+        '429':
+          description: Password-reset request rate limit exceeded.
+        '503':
+          description: Password-reset rate-limiting service unavailable.
+  /api/v1/auth/initial-setup/:
+    get:
+      operationId: auth_initial_setup_retrieve
+      description: Return whether the first HMS administrator can be created. This
+        endpoint does not reserve setup availability.
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InitialSetupAvailabilitySchema'
+          description: ''
+    post:
+      operationId: auth_initial_setup_create
+      description: Create the first HMS Super Admin. This operation is available only
+        while the user table is empty and requires the installation bootstrap secret.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitialSetup'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InitialSetup'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InitialSetup'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InitialSetupResponseSchema'
+          description: ''
+        '400':
+          description: Invalid JSON, validation error, or invalid bootstrap secret.
+        '403':
+          description: CSRF verification failed.
+        '409':
+          description: Initial administrator setup has already been completed.
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: Authenticate using email and password. A successful request establishes
+        a server-side session.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponseSchema'
+          description: ''
+        '400':
+          description: Invalid JSON or validation error.
+        '401':
+          description: Invalid email or password.
+        '403':
+          description: CSRF verification failed.
+        '429':
+          description: Login rate limit exceeded.
+        '503':
+          description: Login rate-limiting service unavailable.
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      description: Invalidate the current session. Anonymous requests are also accepted.
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponseSchema'
+          description: ''
+        '403':
+          description: CSRF verification failed.
+  /api/v1/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      description: Return the currently authenticated user's information.
+      tags:
+      - auth
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUserResponseSchema'
+          description: ''
+        '401':
+          description: Authentication is required.
+  /api/v1/auth/reset-password/:
+    post:
+      operationId: auth_reset_password_create
+      description: Reset a password using the UID and token received by email. The
+        token is not returned by this endpoint.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetPassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetPassword'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponseSchema'
+          description: ''
+        '400':
+          description: Invalid or expired token, or password validation error.
+        '403':
+          description: CSRF verification failed.
+  /api/v1/auth/signup/:
+    post:
+      operationId: auth_signup_create
+      description: Register a standard patient/customer account. The user must log
+        in separately after registration.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatientSignup'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatientSignup'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatientSignup'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponseSchema'
+          description: ''
+        '400':
+          description: Invalid JSON or validation error.
+        '403':
+          description: CSRF verification failed.
+        '409':
+          description: An account with this email already exists.
+        '429':
+          description: Signup rate limit exceeded.
+        '503':
+          description: Signup rate-limiting service unavailable.
+  /api/v1/health/:
+    get:
+      operationId: health_retrieve
+      description: Checks API availability and PostgreSQL connectivity.
+      summary: API health check
+      tags:
+      - System
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+          description: ''
+  /api/v1/organization/departments/:
+    get:
+      operationId: organization_departments_list
+      description: Base API view for Organization endpoints.
+      tags:
+      - organization
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Department'
+          description: ''
+    post:
+      operationId: organization_departments_create
+      description: Base API view for Organization endpoints.
+      tags:
+      - organization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Department'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Department'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Department'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Department'
+          description: ''
+  /api/v1/organization/departments/{department_id}/:
+    get:
+      operationId: organization_departments_retrieve
+      description: Base API view for Organization endpoints.
+      parameters:
+      - in: path
+        name: department_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - organization
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Department'
+          description: ''
+    patch:
+      operationId: organization_departments_partial_update
+      description: Base API view for Organization endpoints.
+      parameters:
+      - in: path
+        name: department_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - organization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDepartment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDepartment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDepartment'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Department'
+          description: ''
+    delete:
+      operationId: organization_departments_destroy
+      description: Base API view for Organization endpoints.
+      parameters:
+      - in: path
+        name: department_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - organization
+      responses:
+        '204':
+          description: No response body
+  /api/v1/organization/memberships/:
+    get:
+      operationId: organization_memberships_list
+      description: Base API view for Organization endpoints.
+      tags:
+      - organization
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DepartmentMembership'
+          description: ''
+    post:
+      operationId: organization_memberships_create
+      description: Base API view for Organization endpoints.
+      tags:
+      - organization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartmentMembership'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DepartmentMembership'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DepartmentMembership'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepartmentMembership'
+          description: ''
+  /api/v1/organization/memberships/{membership_id}/deactivate/:
+    post:
+      operationId: organization_memberships_deactivate_create
+      description: Base API view for Organization endpoints.
+      parameters:
+      - in: path
+        name: membership_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - organization
+      responses:
+        '200':
+          description: No response body
+components:
+  schemas:
+    ChangePassword:
+      type: object
+      description: |-
+        Validate an authenticated user's password change request.
+
+        Password policy validation is delegated to Django's configured
+        password validators.
+      properties:
+        current_password:
+          type: string
+          writeOnly: true
+        new_password:
+          type: string
+          writeOnly: true
+        confirm_password:
+          type: string
+          writeOnly: true
+      required:
+      - confirm_password
+      - current_password
+      - new_password
+    CsrfTokenResponseSchema:
+      type: object
+      description: Document the CSRF token response.
+      properties:
+        csrfToken:
+          type: string
+      required:
+      - csrfToken
+    CurrentUserResponseSchema:
+      type: object
+      description: Document the current-user response.
+      properties:
+        user:
+          $ref: '#/components/schemas/UserDataSchema'
+      required:
+      - user
+    DatabaseEnum:
+      enum:
+      - connected
+      - unavailable
+      type: string
+      description: |-
+        * `connected` - connected
+        * `unavailable` - unavailable
+    Department:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 30
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        is_active:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - id
+      - is_active
+      - name
+      - updated_at
+    DepartmentMembership:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user_id:
+          type: integer
+          writeOnly: true
+        user_email:
+          type: string
+          format: email
+          readOnly: true
+        department_id:
+          type: integer
+          writeOnly: true
+        department_name:
+          type: string
+          readOnly: true
+        is_primary:
+          type: boolean
+        is_active:
+          type: boolean
+          readOnly: true
+        assigned_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - assigned_at
+      - department_id
+      - department_name
+      - id
+      - is_active
+      - user_email
+      - user_id
+    DetailResponseSchema:
+      type: object
+      description: Document a simple detail response.
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    ForgotPassword:
+      type: object
+      description: |-
+        Validate a password-reset request.
+
+        Email addresses are normalized before the service processes them.
+        Account existence must never be disclosed by the API response.
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+      required:
+      - email
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        service:
+          type: string
+        database:
+          $ref: '#/components/schemas/DatabaseEnum'
+      required:
+      - database
+      - service
+      - status
+    InitialSetup:
+      type: object
+      description: |-
+        Validate the initial HMS Super Admin registration.
+
+        A separate installation bootstrap secret is mandatory.
+        Privilege fields are intentionally not accepted from clients.
+        Superuser privileges are assigned exclusively by the backend service.
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        bootstrap_secret:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        confirm_password:
+          type: string
+          writeOnly: true
+      required:
+      - bootstrap_secret
+      - confirm_password
+      - email
+      - first_name
+      - last_name
+      - password
+    InitialSetupAvailabilitySchema:
+      type: object
+      description: Document whether initial administrator setup is available.
+      properties:
+        available:
+          type: boolean
+      required:
+      - available
+    InitialSetupResponseSchema:
+      type: object
+      description: Document a successful initial administrator setup response.
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    Login:
+      type: object
+      description: |-
+        Validate login credentials.
+
+        Email addresses are normalized to lowercase.
+        Passwords are preserved exactly as submitted.
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - password
+    LoginResponseSchema:
+      type: object
+      description: Document a successful login response.
+      properties:
+        user:
+          $ref: '#/components/schemas/UserDataSchema'
+        csrfToken:
+          type: string
+      required:
+      - csrfToken
+      - user
+    PatchedDepartment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 30
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        is_active:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatientSignup:
+      type: object
+      description: |-
+        Validate public patient/customer account registration.
+
+        Public registration creates an ordinary user account only.
+        Staff and administrator privileges are never accepted from clients.
+
+        Clinical patient records and medical identifiers are managed
+        separately by the patient domain.
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+        confirm_password:
+          type: string
+          writeOnly: true
+      required:
+      - confirm_password
+      - email
+      - first_name
+      - last_name
+      - password
+    ResetPassword:
+      type: object
+      description: |-
+        Validate a password-reset submission.
+
+        The backend service must verify the encoded user ID and reset token
+        before constructing this serializer. The verified user must be
+        supplied through serializer context.
+
+        Token validity and single-use enforcement belong to the service.
+      properties:
+        uid:
+          type: string
+          writeOnly: true
+          maxLength: 64
+        token:
+          type: string
+          writeOnly: true
+          maxLength: 256
+        new_password:
+          type: string
+          writeOnly: true
+        confirm_password:
+          type: string
+          writeOnly: true
+      required:
+      - confirm_password
+      - new_password
+      - token
+      - uid
+    StatusEnum:
+      enum:
+      - healthy
+      - unhealthy
+      type: string
+      description: |-
+        * `healthy` - healthy
+        * `unhealthy` - unhealthy
+    UserDataSchema:
+      type: object
+      description: Document the public authenticated-user response.
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        first_name:
+          type: string
+        last_name:
+          type: string
+        is_active:
+          type: boolean
+        is_staff:
+          type: boolean
+        is_superuser:
+          type: boolean
+        groups:
+          type: array
+          items:
+            type: string
+        permissions:
+          type: array
+          items:
+            type: string
+      required:
+      - email
+      - first_name
+      - groups
+      - id
+      - is_active
+      - is_staff
+      - is_superuser
+      - last_name
+      - permissions
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

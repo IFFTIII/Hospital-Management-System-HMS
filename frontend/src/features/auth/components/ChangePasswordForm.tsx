@@ -133,98 +133,184 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="space-y-6 motion-safe:animate-[fade-in_600ms_ease-out_both]"
+    >
+      {/* Introduction */}
       <div className="space-y-2">
-        <p className="text-sm text-(--muted)">
+        <div className="inline-flex items-center gap-2 rounded-full border border-(--secondary)/20 bg-(--secondary)/5 px-3 py-1.5 text-xs font-semibold text-(--secondary)">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            className="size-3.5"
+          >
+            <path
+              d="M6 8V5.75a4 4 0 0 1 8 0V8m-9 0h10a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 15 16H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 8Z"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Account security
+        </div>
+
+        <p className="text-sm leading-6 text-(--muted)">
           Enter your current password and choose a new password for your
           account.
         </p>
       </div>
 
-      {passwordFields.map((field) => (
-        <div key={field.name} className="space-y-2">
-          <label
-            htmlFor={field.name}
-            className="block text-sm font-semibold text-(--foreground)"
+      {/* Password fields */}
+      {passwordFields.map((field, index) => {
+        const hasError = Boolean(errors[field.name]);
+
+        return (
+          <div
+            key={field.name}
+            className="space-y-2 motion-safe:animate-[fade-in_600ms_ease-out_both]"
+            style={{
+              animationDelay: `${index * 90}ms`,
+            }}
           >
-            {field.label}
-          </label>
-
-          <div className="relative">
-            <input
-              id={field.name}
-              name={field.name}
-              type={visiblePasswords[field.name] ? "text" : "password"}
-              autoComplete={field.autocomplete}
-              placeholder={field.placeholder}
-              value={credentials[field.name]}
-              onChange={(event) =>
-                handleChange(field.name, event.target.value)
-              }
-              disabled={isSubmitting}
-              required
-              aria-invalid={Boolean(errors[field.name])}
-              aria-describedby={
-                errors[field.name]
-                  ? `${field.name}-error`
-                  : undefined
-              }
-              className={`auth-field hms-input min-h-12 pr-20 ${
-                errors[field.name] ? "border-(--danger)" : ""
-              }`}
-            />
-
-            <button
-              type="button"
-              onClick={() => togglePasswordVisibility(field.name)}
-              disabled={isSubmitting}
-              aria-label={
-                visiblePasswords[field.name]
-                  ? `Hide ${field.label.toLowerCase()}`
-                  : `Show ${field.label.toLowerCase()}`
-              }
-              aria-pressed={visiblePasswords[field.name]}
-              className="absolute inset-y-0 right-3 my-auto rounded-md px-2 text-xs font-semibold text-(--muted) transition-colors hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--secondary)"
+            <label
+              htmlFor={field.name}
+              className="block text-sm font-semibold text-(--foreground)"
             >
-              {visiblePasswords[field.name] ? "Hide" : "Show"}
-            </button>
+              {field.label}
+            </label>
+
+            <div className="group relative">
+              <input
+                id={field.name}
+                name={field.name}
+                type={visiblePasswords[field.name] ? "text" : "password"}
+                autoComplete={field.autocomplete}
+                placeholder={field.placeholder}
+                value={credentials[field.name]}
+                onChange={(event) =>
+                  handleChange(field.name, event.target.value)
+                }
+                disabled={isSubmitting}
+                required
+                aria-invalid={hasError}
+                aria-describedby={
+                  errors[field.name]
+                    ? `${field.name}-error`
+                    : undefined
+                }
+                className={`auth-field hms-input min-h-13 pr-20 transition-all duration-300 ${
+                  hasError
+                    ? "border-(--danger) shadow-[0_0_0_3px_rgba(220,38,38,0.08)]"
+                    : "hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(104,38,61,0.07)] focus:shadow-[0_8px_24px_rgba(104,38,61,0.10)]"
+                }`}
+              />
+
+              <button
+                type="button"
+                onClick={() => togglePasswordVisibility(field.name)}
+                disabled={isSubmitting}
+                aria-label={
+                  visiblePasswords[field.name]
+                    ? `Hide ${field.label.toLowerCase()}`
+                    : `Show ${field.label.toLowerCase()}`
+                }
+                aria-pressed={visiblePasswords[field.name]}
+                className="absolute inset-y-0 right-3 my-auto flex h-9 items-center justify-center rounded-lg px-3 text-xs font-bold text-(--muted) transition-all duration-200 hover:bg-(--secondary)/10 hover:text-(--primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--secondary) disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {visiblePasswords[field.name] ? "Hide" : "Show"}
+              </button>
+            </div>
+
+            {field.name === "new_password" && (
+              <div className="pt-1 motion-safe:animate-[fade-in_400ms_ease-out_both]">
+                <PasswordStrengthIndicator
+                  password={credentials.new_password}
+                />
+              </div>
+            )}
+
+            {errors[field.name] && (
+              <p
+                id={`${field.name}-error`}
+                role="alert"
+                className="flex items-center gap-2 text-sm font-medium text-(--danger) motion-safe:animate-[fade-in_200ms_ease-out_both]"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className="size-4 shrink-0"
+                >
+                  <circle
+                    cx="10"
+                    cy="10"
+                    r="7.5"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                  />
+                  <path
+                    d="M10 6.5v4m0 2.5h.01"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {errors[field.name]}
+              </p>
+            )}
           </div>
+        );
+      })}
 
-          {field.name === "new_password" && (
-            <PasswordStrengthIndicator
-              password={credentials.new_password}
-            />
-          )}
-
-          {errors[field.name] && (
-            <p
-              id={`${field.name}-error`}
-              role="alert"
-              className="text-sm font-medium text-(--danger)"
-            >
-              {errors[field.name]}
-            </p>
-          )}
-        </div>
-      ))}
-
+      {/* Server error */}
       {serverError && (
         <div
           role="alert"
           aria-live="polite"
-          className="rounded-xl border border-(--danger)/30 bg-(--danger)/5 px-4 py-3"
+          className="flex gap-3 rounded-xl border border-(--danger)/30 bg-(--danger)/5 px-4 py-3 shadow-[0_8px_20px_rgba(220,38,38,0.04)] motion-safe:animate-[fade-in_250ms_ease-out_both]"
         >
-          <p className="text-sm font-medium text-(--danger)">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            className="mt-0.5 size-5 shrink-0 text-(--danger)"
+          >
+            <circle
+              cx="10"
+              cy="10"
+              r="7.5"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M10 6.5v4m0 2.5h.01"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          <p className="text-sm font-medium leading-6 text-(--danger)">
             {serverError}
           </p>
         </div>
       )}
 
+      {/* Submit button */}
       <button
         type="submit"
         disabled={isSubmitting}
-        className="auth-action hms-button-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold shadow-md disabled:cursor-not-allowed disabled:opacity-60"
+        className="auth-action hms-button-primary group relative flex min-h-13 w-full items-center justify-center gap-2 overflow-hidden rounded-xl px-5 py-3 text-sm font-bold shadow-[0_10px_25px_rgba(104,38,61,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_rgba(104,38,61,0.25)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+        />
+
         {isSubmitting ? (
           <>
             <span
@@ -236,17 +322,47 @@ export function ChangePasswordForm() {
         ) : (
           <>
             Update password
-            <span aria-hidden="true">→</span>
+
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="none"
+              className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+            >
+              <path
+                d="M4 10h12m-5-5 5 5-5 5"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </>
         )}
       </button>
 
+      {/* Dashboard navigation */}
       <div className="border-t border-(--border) pt-5 text-center">
         <Link
           href="/dashboard/dashboard"
-          className="text-sm font-bold text-(--primary) transition-colors hover:text-(--secondary)"
+          className="group inline-flex items-center gap-2 text-sm font-bold text-(--primary) transition-colors duration-200 hover:text-(--secondary)"
         >
-          ← Back to dashboard
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            className="size-4 transition-transform duration-200 group-hover:-translate-x-1"
+          >
+            <path
+              d="M16 10H4m5 5-5-5 5-5"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+
+          Back to dashboard
         </Link>
       </div>
     </form>

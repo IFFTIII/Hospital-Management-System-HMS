@@ -1,3 +1,5 @@
+export type AuthStatus =
+  "loading" | "authenticated" | "unauthenticated" | "unavailable";
 
 export interface AuthUser {
   id: number;
@@ -89,6 +91,8 @@ export interface ResetPasswordResponse {
 
 export interface AuthContextValue {
   user: AuthUser | null;
+  authStatus: AuthStatus;
+  authError: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;

@@ -4,8 +4,13 @@ import { AuthShell } from "@/features/auth/components/AuthShell";
 import { PatientSignupForm } from "@/features/auth/components/PatientSignupForm";
 
 export const metadata: Metadata = {
-  title: "Create Patient Account | Hospital Management System",
-  description: "Create your patient account for the Hospital Management System.",
+  title: "Create Patient Account | HMS",
+  description:
+    "Register securely for a Hospital Management System patient account and access available digital hospital services.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function SignupPage() {
@@ -13,7 +18,7 @@ export default function SignupPage() {
     <AuthShell
       eyebrow="Patient registration"
       title="Create your account"
-      description="Register your patient account to access the hospital's available digital services."
+      description="Register for your patient account to access the hospital's available digital services."
     >
       <PatientSignupForm />
     </AuthShell>

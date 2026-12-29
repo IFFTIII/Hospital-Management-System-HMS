@@ -1,0 +1,87 @@
+﻿========== DASHBOARD FEATURE ==========
+Folder PATH listing for volume New Volume
+Volume serial number is 062A-BFB4
+D:\AFTAB\HOSPITAL MANAGEMENT SYSTEM\FRONTEND\SRC\FEATURES\DASHBOARD
+\---components
+        DashboardHeader.tsx
+        DashboardIcon.tsx
+        DashboardShell.tsx
+        DashboardSidebar.tsx
+        ThemeToggle.tsx
+        
+
+========== DASHBOARD APP ROUTES ==========
+Folder PATH listing for volume New Volume
+Volume serial number is 062A-BFB4
+D:\AFTAB\HOSPITAL MANAGEMENT SYSTEM\FRONTEND\SRC\APP\DASHBOARD
+|   layout.tsx
+|   
++---change-password
+|       page.tsx
+|       
+\---dashboard
+        page.tsx
+        
+
+========== BACKEND APPS ==========
+Folder PATH listing for volume New Volume
+Volume serial number is 062A-BFB4
+D:\AFTAB\HOSPITAL MANAGEMENT SYSTEM\BACKEND\APPS
+|   __init__.py
+|   
++---accounts
+|   |   apps.py
+|   |   managers.py
+|   |   middleware.py
+|   |   models.py
+|   |   rate_limiter.py
+|   |   serializers.py
+|   |   services.py
+|   |   tests.py
+|   |   test_middleware.py
+|   |   test_models.py
+|   |   test_rate_limiter.py
+|   |   test_serializers.py
+|   |   test_services.py
+|   |   test_views.py
+|   |   urls.py
+|   |   views.py
+|   |   __init__.py
+|   |   
+|   +---migrations
+|   |   |   0001_initial.py
+|   |   |   __init__.py
+|   |   |   
+|   |   \---__pycache__
+|   |           0001_initial.cpython-312.pyc
+|   |           __init__.cpython-312.pyc
+|   |           
+|   \---__pycache__
+|           apps.cpython-312.pyc
+|           managers.cpython-312.pyc
+|           middleware.cpython-312.pyc
+|           models.cpython-312.pyc
+|           rate_limiter.cpython-312.pyc
+|           serializers.cpython-312.pyc
+|           services.cpython-312.pyc
+|           tests.cpython-312-pytest-8.4.2.pyc
+|           tests.cpython-312.pyc
+|           test_middleware.cpython-312-pytest-8.4.2.pyc
+|           test_middleware.cpython-312.pyc
+|           test_models.cpython-312-pytest-8.4.2.pyc
+|           test_models.cpython-312.pyc
+|           test_rate_limiter.cpython-312-pytest-8.4.2.pyc
+|           test_rate_limiter.cpython-312.pyc
+|           test_serializers.cpython-312-pytest-8.4.2.pyc
+|           test_serializers.cpython-312.pyc
+|           test_services.cpython-312-pytest-8.4.2.pyc
+|           test_services.cpython-312.pyc
+|           test_views.cpython-312-pytest-8.4.2.pyc
+|           test_views.cpython-312.pyc
+|           urls.cpython-312.pyc
+|           views.cpython-312.pyc
+|           __init__.cpython-312.pyc
+|           
+\---__pycache__
+        __init__.cpython-312.pyc
+        

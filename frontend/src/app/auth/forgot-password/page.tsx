@@ -1,13 +1,16 @@
-
 import type { Metadata } from "next";
 
 import { AuthShell } from "@/features/auth/components/AuthShell";
 import { ForgotPasswordForm } from "@/features/auth/components/ForgotPasswordForm";
 
 export const metadata: Metadata = {
-  title: "Forgot Password | Hospital Management System",
+  title: "Forgot Password | HMS",
   description:
-    "Request a secure password-reset link for your Hospital Management System account.",
+    "Recover access to your Hospital Management System account by requesting a secure password-reset link.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function ForgotPasswordPage() {
