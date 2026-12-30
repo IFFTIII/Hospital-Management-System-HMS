@@ -4,27 +4,34 @@ import { LandingFeatureCard } from "./LandingFeatureCard";
 
 export function LandingFeatures() {
   return (
-    <section id="features" className="relative py-24">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex rounded-full border border-sage-500/25 bg-sage-500/10 px-4 py-2 text-[11px] font-extrabold tracking-[0.15em] text-sage-500">
+    <section className="relative flex h-full min-h-0 w-full overflow-hidden bg-transparent py-3 text-white sm:py-4">
+      {/* Subtle section lighting that complements the shared card */}
+      <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#ad657b]/20 blur-[100px]" />
+
+      <div className="pointer-events-none absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-[#96aa84]/10 blur-[100px]" />
+
+      <div className="relative mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col px-4 sm:px-8 lg:px-10">
+        {/* Section heading */}
+        <div className="mx-auto mb-3 w-full max-w-2xl shrink-0 text-center sm:mb-4">
+          <span className="inline-flex rounded-full border border-[#c3d1ae]/30 bg-[#c3d1ae]/10 px-3 py-1 text-[9px] font-extrabold tracking-[0.15em] text-[#dce8cc] sm:text-[10px]">
             PLATFORM FEATURES
           </span>
 
-          <h2 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h2 className="mt-2 text-xl leading-tight font-extrabold tracking-tight text-white sm:text-2xl lg:text-3xl">
             One platform.
-            <span className="block text-burgundy-400">
+            <span className="block text-[#c3d1ae]">
               Multiple hospital workflows.
             </span>
           </h2>
 
-          <p className="mt-5 text-sm leading-7 text-(--muted) sm:text-base">
+          <p className="mx-auto mt-1.5 max-w-xl text-[10px] leading-4 text-white/75 sm:text-xs sm:leading-5">
             Bring essential hospital functions into a unified environment
             designed to support better coordination and management.
           </p>
         </div>
 
-        <div className="mt-14 grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Responsive feature cards */}
+        <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-2 pb-1 sm:gap-3 lg:grid-cols-3 lg:grid-rows-2 lg:gap-4">
           {landingFeatures.map((feature, index) => (
             <LandingFeatureCard
               key={feature.id}
