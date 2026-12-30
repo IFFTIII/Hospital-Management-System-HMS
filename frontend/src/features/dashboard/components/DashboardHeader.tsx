@@ -15,6 +15,12 @@ interface DashboardHeaderProps {
   onMenuClick: () => void;
 }
 
+const accountLinkClass =
+  "group flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium text-(--foreground) transition-all duration-300 hover:translate-x-1 hover:border-(--primary)/30 hover:bg-linear-to-r hover:from-(--primary) hover:to-burgundy-600 hover:text-white hover:shadow-[0_8px_20px_rgba(104,38,61,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary)";
+
+const accountIconClass =
+  "shrink-0 text-(--muted) transition-colors duration-300 group-hover:text-white";
+
 export function DashboardHeader({
   user,
   onMenuClick,
@@ -100,7 +106,7 @@ export function DashboardHeader({
             onClick={onMenuClick}
             aria-label="Open navigation menu"
             aria-controls="hms-dashboard-sidebar"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-(--glass-border) bg-(--glass-surface) text-(--foreground) shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-(--primary)/40 hover:shadow-lg lg:hidden"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-(--glass-border) bg-(--glass-surface) text-(--foreground) shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-(--primary)/40 hover:bg-(--primary) hover:text-white hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) lg:hidden"
           >
             <DashboardIcon name="menu" size={21} />
           </button>
@@ -133,7 +139,11 @@ export function DashboardHeader({
               aria-expanded={isNotificationsOpen}
               aria-haspopup="true"
               aria-controls="hms-notifications-panel"
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-(--glass-border) bg-(--glass-surface) text-(--foreground) shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-(--primary)/40 hover:text-(--primary) hover:shadow-lg"
+              className={`relative flex h-10 w-10 items-center justify-center rounded-xl border shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) ${
+                isNotificationsOpen
+                  ? "border-(--primary)/40 bg-(--primary) text-white"
+                  : "border-(--glass-border) bg-(--glass-surface) text-(--foreground) hover:border-(--primary)/40 hover:bg-(--primary) hover:text-white"
+              }`}
             >
               <DashboardIcon name="bell" size={20} />
             </button>
@@ -190,7 +200,11 @@ export function DashboardHeader({
               aria-haspopup="true"
               aria-controls="hms-profile-menu"
               aria-label="Open account menu"
-              className="group flex items-center gap-2 rounded-xl border border-transparent p-1.5 text-left transition-all duration-300 hover:border-(--glass-border) hover:bg-(--glass-surface) hover:shadow-lg sm:gap-3 sm:px-2.5"
+              className={`group flex items-center gap-2 rounded-xl border p-1.5 text-left transition-all duration-300 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary) sm:gap-3 sm:px-2.5 ${
+                isProfileMenuOpen
+                  ? "border-(--primary)/30 bg-(--primary)/10"
+                  : "border-transparent hover:border-(--primary)/30 hover:bg-(--primary)/10"
+              }`}
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-(--glass-border) bg-linear-to-br from-(--primary)/20 to-(--secondary)/20 text-sm font-extrabold text-(--primary) shadow-[0_5px_18px_var(--glass-shadow)] backdrop-blur-xl transition-transform duration-300 group-hover:scale-105">
                 {initials}
@@ -215,7 +229,7 @@ export function DashboardHeader({
               />
             </button>
 
-            {/* Profile dropdown */}
+            {/* Account dropdown */}
             {isProfileMenuOpen && (
               <div
                 id="hms-profile-menu"
@@ -245,47 +259,75 @@ export function DashboardHeader({
                   </div>
                 </div>
 
-                {/* Account navigation */}
+                {/* Account section */}
                 <nav
                   aria-label="Account navigation"
-                  className="px-2 pb-1 pt-3"
+                  className="px-2 pb-2 pt-3"
                 >
                   <p className="px-2 pb-2 text-[10px] font-bold tracking-[0.16em] text-(--muted)">
-                    ACCOUNT
+                    MY ACCOUNT
                   </p>
 
                   <Link
-                    href="/dashboard/dashboard"
+                    href="/dashboard/profile"
                     onClick={closeProfileMenu}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-(--foreground) transition-colors hover:bg-(--glass-surface)"
+                    className={accountLinkClass}
                   >
                     <DashboardIcon
-                      name="dashboard"
+                      name="user"
                       size={18}
-                      className="text-(--muted)"
+                      className={accountIconClass}
                     />
-                    Dashboard
+                    My profile
+                  </Link>
+
+                  <Link
+                    href="/dashboard/settings"
+                    onClick={closeProfileMenu}
+                    className={accountLinkClass}
+                  >
+                    <DashboardIcon
+                      name="settings"
+                      size={18}
+                      className={accountIconClass}
+                    />
+                    Account settings
+                  </Link>
+
+                  <Link
+                    href="/dashboard/settings/notifications"
+                    onClick={closeProfileMenu}
+                    className={accountLinkClass}
+                  >
+                    <DashboardIcon
+                      name="bell"
+                      size={18}
+                      className={accountIconClass}
+                    />
+                    Notification preferences
                   </Link>
 
                   <Link
                     href="/dashboard/change-password"
                     onClick={closeProfileMenu}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-(--foreground) transition-colors hover:bg-(--glass-surface)"
+                    className={accountLinkClass}
                   >
                     <DashboardIcon
                       name="lock"
                       size={18}
-                      className="text-(--muted)"
+                      className={accountIconClass}
                     />
                     Change password
                   </Link>
                 </nav>
 
                 {/* Sign out */}
-                <div className="mt-1 border-t border-(--glass-border) p-2">
-                  <div className="rounded-xl border border-red-500/10 bg-red-500/5 p-2 transition-colors hover:bg-red-500/10">
-                    <LogoutButton />
-                  </div>
+                <div className="border-t border-(--glass-border) px-2 pb-1 pt-3">
+                  <p className="px-2 pb-2 text-[10px] font-bold tracking-[0.16em] text-(--muted)">
+                    SESSION
+                  </p>
+
+                  <LogoutButton />
                 </div>
               </div>
             )}

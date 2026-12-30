@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -25,12 +25,34 @@ export function DashboardShell({ children }: DashboardShellProps) {
     setIsSidebarOpen(true);
   }, []);
 
+  useEffect(() => {
+    if (!isSidebarOpen) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isSidebarOpen]);
+
   if (!user) {
     return null;
   }
 
   return (
     <div className="hms-dashboard-atmosphere relative min-h-screen text-(--foreground)">
+      {/* Keyboard accessibility */}
+      <a
+        href="#hms-dashboard-main"
+        className="fixed left-4 top-4 z-100 -translate-y-20 rounded-xl bg-(--primary) px-4 py-3 text-sm font-bold text-white shadow-xl transition-transform duration-200 focus:translate-y-0 focus:outline-2 focus:outline-offset-2 focus:outline-white"
+      >
+        Skip to main content
+      </a>
+
       {/* Ambient background */}
       <div
         aria-hidden="true"
@@ -56,7 +78,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
         <main
           id="hms-dashboard-main"
           tabIndex={-1}
-          className="mx-auto min-h-[calc(100vh-150px)] w-full max-w-[1800px] flex-1 p-4 sm:p-6 lg:p-8"
+          className="mx-auto min-h-[calc(100vh-150px)] w-full max-w-[1800px] flex-1 scroll-mt-20 p-4 focus:outline-none sm:p-6 lg:p-8"
         >
           <div className="hms-animate-fade-in">{children}</div>
         </main>
