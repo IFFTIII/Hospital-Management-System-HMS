@@ -1,0 +1,5 @@
+import type { Invoice } from "../../types/invoice.types";
+import { InvoiceItems } from "./InvoiceItems";
+import { InvoiceSummary } from "./InvoiceSummary";
+import { InvoiceStatusBadge } from "./InvoiceStatusBadge";
+export function InvoiceDetails({ invoice }: { invoice: Invoice }) { return <section className="space-y-5 rounded-2xl border border-(--border) bg-(--surface) p-5"><div className="flex flex-wrap justify-between gap-3"><div><h2 className="text-xl font-semibold">{invoice.invoice_number}</h2><p className="text-sm text-(--muted-foreground)">{invoice.patient_name} · {invoice.mrn}</p></div><InvoiceStatusBadge status={invoice.status} /></div><div className="grid gap-3 text-sm sm:grid-cols-3"><p><span className="text-(--muted-foreground)">Type: </span>{invoice.type}</p><p><span className="text-(--muted-foreground)">Created: </span>{new Date(invoice.created_at).toLocaleString()}</p><p><span className="text-(--muted-foreground)">Appointment: </span>{invoice.appointment_id || "—"}</p></div><InvoiceItems items={invoice.items} currency={invoice.currency} /><InvoiceSummary invoice={invoice} /></section>; }

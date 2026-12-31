@@ -1,0 +1,12 @@
+"use client";
+import { useState } from "react";
+import { usePaymentCollection } from "../../hooks/usePaymentCollection";
+import { validatePayment } from "../../schemas/payment.schema";
+import type { CollectPaymentInput, PaymentMethod } from "../../types/payment.types";
+import { PaymentMethodSelect } from "./PaymentMethodSelect";
+export function PaymentCollectionForm({ invoiceId, balance, onCollected }: { invoiceId: string; balance: number; onCollected?: () => void }) {
+  const [amount, setAmount] = useState(String(balance)); const [method, setMethod] = useState<PaymentMethod>("cash"); const [reference, setReference] = useState("");
+  const { collect, loading, error } = usePaymentCollection(); const [validationError, setValidationError] = useState("");
+  async function submit(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); const values: CollectPaymentInput = { invoice_id: invoiceId, amount: Number(amount), method, reference }; const errors = validatePayment(values); if (errors.length) { setValidationError(errors.join(" ")); return; } if (Number(amount) > balance) { setValidationError("Payment cannot exceed the outstanding balance."); return; } setValidationError(""); try { await collect(values); onCollected?.(); } catch { /* hook exposes the error */ } }
+  return <form onSubmit={submit} className="space-y-3 rounded-2xl border border-(--border) bg-(--surface) p-5"><h3 className="font-semibold">Collect payment</h3><label className="block text-sm">Amount<input type="number" min="0.01" max={balance} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-(--border) bg-transparent px-3" /></label><label className="block text-sm">Payment method<PaymentMethodSelect value={method} onChange={setMethod} /></label><label className="block text-sm">Reference (optional)<input value={reference} onChange={(e) => setReference(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-(--border) bg-transparent px-3" /></label>{(validationError || error) && <p role="alert" className="text-sm text-red-600">{validationError || error}</p>}<button disabled={loading || balance <= 0} className="rounded-xl bg-burgundy-700 px-4 py-2 text-white disabled:opacity-50">{loading ? "Recording…" : "Record payment"}</button><p className="text-xs text-(--muted-foreground)">The server must verify the amount and payment status before issuing any official token.</p></form>;
+}

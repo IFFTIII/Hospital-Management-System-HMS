@@ -1,0 +1,3 @@
+export function BillingDateRange({ from, to, onFromChange, onToChange }: { from: string; to: string; onFromChange: (value: string) => void; onToChange: (value: string) => void }) {
+  return <div className="flex flex-wrap gap-2"><label className="text-xs text-(--muted-foreground)">From <input type="date" value={from} onChange={(e) => onFromChange(e.target.value)} className="ml-1 rounded-lg border border-(--border) bg-(--surface) p-2 text-sm text-(--foreground)" /></label><label className="text-xs text-(--muted-foreground)">To <input type="date" value={to} onChange={(e) => onToChange(e.target.value)} className="ml-1 rounded-lg border border-(--border) bg-(--surface) p-2 text-sm text-(--foreground)" /></label></div>;
+}

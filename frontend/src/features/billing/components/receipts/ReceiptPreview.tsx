@@ -1,0 +1,3 @@
+import type { Receipt } from "../../types/receipt.types";
+import { ReceiptDetails } from "./ReceiptDetails";
+export function ReceiptPreview({ receipt }: { receipt: Receipt }) { return <article id="billing-receipt-print" className="mx-auto max-w-xl rounded-2xl border border-(--border) bg-white p-7 text-slate-900"><header className="border-b border-dashed border-slate-300 pb-4 text-center"><h2 className="text-xl font-bold">Hospital Payment Receipt</h2><p className="text-xs text-slate-500">Official receipt</p></header><div className="py-5"><ReceiptDetails receipt={receipt} /></div><footer className="border-t border-dashed border-slate-300 pt-4 text-center text-xs text-slate-500">Please retain this receipt for your records.</footer></article>; }

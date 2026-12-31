@@ -1,0 +1,2 @@
+import type { PaymentStatus } from "../../types/payment.types";
+export function PaymentFilters({ status, onStatusChange }: { status: string; onStatusChange: (value: string) => void }) { return <select value={status} onChange={(e) => onStatusChange(e.target.value)} className="h-10 rounded-xl border border-(--border) bg-(--surface) px-3 text-sm"><option value="all">All statuses</option>{(["pending","paid","failed","refunded","partially_refunded"] as PaymentStatus[]).map((value) => <option key={value} value={value}>{value.replaceAll("_"," ")}</option>)}</select>; }

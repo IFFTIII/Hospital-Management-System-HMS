@@ -1,0 +1,3 @@
+export function BillingPagination({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (page: number) => void }) {
+  return <div className="flex items-center justify-between text-sm text-(--muted-foreground)"><span>Page {page} of {Math.max(1, totalPages)}</span><div className="flex gap-2"><button disabled={page <= 1} onClick={() => onChange(page - 1)} className="rounded-lg border border-(--border) px-3 py-2 disabled:opacity-40">Previous</button><button disabled={page >= totalPages} onClick={() => onChange(page + 1)} className="rounded-lg border border-(--border) px-3 py-2 disabled:opacity-40">Next</button></div></div>;
+}

@@ -62,6 +62,9 @@ INSTALLED_APPS = [
     # HMS applications
     "apps.accounts.apps.AccountsConfig",
     "apps.organization.apps.OrganizationConfig",
+    "apps.patients.apps.PatientsConfig",
+    "apps.appointments.apps.AppointmentsConfig",
+    "apps.reception.apps.ReceptionConfig",
     # Django applications
     "django.contrib.admin",
     "django.contrib.auth",

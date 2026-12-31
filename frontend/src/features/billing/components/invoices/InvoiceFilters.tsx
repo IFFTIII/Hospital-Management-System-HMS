@@ -1,0 +1,2 @@
+import type { InvoiceStatus } from "../../types/invoice.types";
+export function InvoiceFilters({ status, onStatusChange }: { status: string; onStatusChange: (value: string) => void }) { return <select value={status} onChange={(e) => onStatusChange(e.target.value)} className="h-10 rounded-xl border border-(--border) bg-(--surface) px-3 text-sm"><option value="all">All statuses</option>{(["pending","partially_paid","paid","cancelled","refunded"] as InvoiceStatus[]).map((value) => <option key={value} value={value}>{value.replaceAll("_"," ")}</option>)}</select>; }

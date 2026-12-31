@@ -1,0 +1,21 @@
+/* Import this stylesheet from the global stylesheet or reception layout. */
+@media print {
+  @page { margin: 10mm; }
+  body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  .consultation-token-print, .consultation-token-print *,
+  .consultation-letterhead-print, .consultation-letterhead-print * {
+    visibility: visible !important;
+  }
+  .consultation-token-print, .consultation-letterhead-print {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+  .consultation-token-print { width: 80mm !important; max-width: 80mm !important; }
+  .consultation-letterhead-print { width: 210mm !important; max-width: none !important; min-height: 297mm !important; }
+  button, nav, aside { display: none !important; }
+}

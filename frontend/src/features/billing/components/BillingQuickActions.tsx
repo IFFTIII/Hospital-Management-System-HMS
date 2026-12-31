@@ -1,0 +1,3 @@
+import Link from "next/link";
+const actions = [{href:"/dashboard/billing/invoices",label:"Invoices",icon:"▤"},{href:"/dashboard/billing/payments",label:"Payments",icon:"₨"},{href:"/dashboard/billing/refunds",label:"Refunds",icon:"↶"}];
+export function BillingQuickActions() { return <div className="grid gap-3 sm:grid-cols-3">{actions.map((action)=><Link key={action.href} href={action.href} className="flex items-center gap-3 rounded-2xl border border-(--border) bg-(--surface) p-4 transition hover:border-burgundy-500/50"><span className="grid size-10 place-items-center rounded-xl bg-burgundy-500/10 text-lg text-burgundy-700">{action.icon}</span><span className="font-semibold">{action.label}</span></Link>)}</div>; }

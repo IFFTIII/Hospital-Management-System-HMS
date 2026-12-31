@@ -1,0 +1,4 @@
+import type { Payment } from "../../types/payment.types";
+import { formatCurrency } from "../../utils/currency.utils";
+import { PaymentStatusBadge } from "./PaymentStatusBadge";
+export function PaymentCard({ payment }: { payment: Payment }) { return <div className="rounded-2xl border border-(--border) bg-(--surface) p-4"><div className="flex justify-between gap-3"><div><p className="font-semibold">{payment.invoice_number}</p><p className="text-sm text-(--muted-foreground)">{payment.patient_name} · {payment.mrn}</p></div><PaymentStatusBadge status={payment.status} /></div><div className="mt-3 flex justify-between text-sm"><span>{payment.method.replaceAll("_"," ")}</span><strong>{formatCurrency(payment.amount)}</strong></div><p className="mt-2 text-xs text-(--muted-foreground)">{payment.paid_at ? new Date(payment.paid_at).toLocaleString() : "Not yet paid"}</p></div>; }

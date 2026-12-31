@@ -1,0 +1,4 @@
+import type { Receipt } from "../../types/receipt.types";
+import { formatCurrency } from "../../utils/currency.utils";
+import { formatReceiptDate } from "../../utils/receipt.utils";
+export function ReceiptDetails({ receipt }: { receipt: Receipt }) { return <div className="space-y-2 text-sm"><p><span className="text-(--muted-foreground)">Receipt: </span>{receipt.receipt_number}</p><p><span className="text-(--muted-foreground)">Patient: </span>{receipt.patient_name} · {receipt.mrn}</p><p><span className="text-(--muted-foreground)">Invoice: </span>{receipt.invoice_number}</p><p><span className="text-(--muted-foreground)">Amount: </span><strong>{formatCurrency(receipt.amount)}</strong></p><p><span className="text-(--muted-foreground)">Method: </span>{receipt.method}</p><p><span className="text-(--muted-foreground)">Issued: </span>{formatReceiptDate(receipt.issued_at)}</p></div>; }

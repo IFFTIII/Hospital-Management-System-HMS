@@ -1,0 +1,4 @@
+import type { PatientBillingData } from "../../types/billing.types";
+import { formatCurrency } from "../../utils/currency.utils";
+import { PatientOutstandingBalance } from "./PatientOutstandingBalance";
+export function PatientBillingSummary({ data }: { data: PatientBillingData }) { return <div className="grid gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-(--border) bg-(--surface) p-4"><p className="text-sm text-(--muted-foreground)">Patient</p><p className="font-semibold">{data.patient_name}</p><p className="text-xs text-(--muted-foreground)">{data.mrn}</p></div><div className="rounded-2xl border border-(--border) bg-(--surface) p-4"><p className="text-sm text-(--muted-foreground)">Total paid</p><p className="mt-1 text-2xl font-bold">{formatCurrency(data.total_paid)}</p></div><PatientOutstandingBalance amount={data.outstanding_balance}/></div>; }

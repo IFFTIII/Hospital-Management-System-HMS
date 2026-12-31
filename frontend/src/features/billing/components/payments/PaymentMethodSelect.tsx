@@ -1,0 +1,2 @@
+import type { PaymentMethod } from "../../types/payment.types";
+export function PaymentMethodSelect({ value, onChange }: { value: PaymentMethod; onChange: (value: PaymentMethod) => void }) { return <select value={value} onChange={(e) => onChange(e.target.value as PaymentMethod)} className="h-10 w-full rounded-xl border border-(--border) bg-(--surface) px-3"><option value="cash">Cash</option><option value="card">Card</option><option value="bank_transfer">Bank transfer</option><option value="online">Online</option><option value="other">Other</option></select>; }

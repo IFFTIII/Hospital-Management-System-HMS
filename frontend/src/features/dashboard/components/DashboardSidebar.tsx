@@ -19,6 +19,12 @@ interface DashboardSidebarProps {
   onClose: () => void;
 }
 
+type ModuleLink = {
+  href: string;
+  title: string;
+  icon: "patients" | "appointments" | "reception" | "registration";
+};
+
 export function DashboardSidebar({
   user,
   isOpen,
@@ -76,7 +82,6 @@ export function DashboardSidebar({
         {isActive && (
           <>
             <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-sage-300 shadow-[0_0_12px_rgba(181,196,167,0.8)]" />
-
             <span className="pointer-events-none absolute inset-0 bg-linear-to-r from-white/10 to-transparent" />
           </>
         )}
@@ -89,6 +94,175 @@ export function DashboardSidebar({
           }`}
         >
           <DashboardIcon name={item.icon} size={19} />
+        </span>
+
+        <span className="relative min-w-0 truncate">{item.title}</span>
+
+        {isActive && (
+          <span className="relative ml-auto h-2 w-2 shrink-0 rounded-full bg-sage-200 shadow-[0_0_10px_rgba(181,196,167,0.9)]" />
+        )}
+      </Link>
+    );
+  };
+
+  const moduleLinks: {
+    label: string;
+    items: ModuleLink[];
+  }[] = [
+    {
+      label: "PATIENT MANAGEMENT",
+      items: [
+        {
+          href: "/dashboard/patients",
+          title: "Patient Directory",
+          icon: "patients",
+        },
+        {
+          href: "/dashboard/patients/register",
+          title: "Patient Registration",
+          icon: "registration",
+        },
+      ],
+    },
+    {
+      label: "APPOINTMENTS & RECEPTION",
+      items: [
+        {
+          href: "/dashboard/appointments",
+          title: "Appointments",
+          icon: "appointments",
+        },
+        {
+          href: "/dashboard/reception",
+          title: "Reception",
+          icon: "reception",
+        },
+      ],
+    },
+  ];
+
+  const renderModuleIcon = (icon: ModuleLink["icon"]) => {
+    switch (icon) {
+      case "patients":
+        return (
+          <>
+            <path
+              d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-3A4.5 4.5 0 0 0 4 18.5V20M10 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M19 8v6M16 11h6"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </>
+        );
+
+      case "registration":
+        return (
+          <>
+            <path
+              d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-3A4.5 4.5 0 0 0 4 18.5V20M10 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M19 8v6M16 11h6"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </>
+        );
+
+      case "appointments":
+        return (
+          <>
+            <rect
+              x="3"
+              y="5"
+              width="18"
+              height="16"
+              rx="2"
+              stroke="currentColor"
+              strokeWidth="1.7"
+            />
+            <path
+              d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h6"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </>
+        );
+
+      case "reception":
+        return (
+          <>
+            <path
+              d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M9 10h.01M15 10h.01"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </>
+        );
+    }
+  };
+
+  const renderModuleLink = (item: ModuleLink) => {
+    const isActive =
+      item.href === "/dashboard/patients"
+        ? pathname === item.href
+        : isItemActive(item.href);
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={onClose}
+        aria-current={isActive ? "page" : undefined}
+        className={`group relative flex items-center gap-3 overflow-hidden rounded-xl border px-3.5 py-3 text-sm font-semibold transition-all duration-300 ${
+          isActive
+            ? "border-(--primary)/30 bg-linear-to-r from-(--primary) to-burgundy-600 text-white shadow-[0_10px_25px_rgba(104,38,61,0.3),inset_0_1px_0_rgba(255,255,255,0.2)]"
+            : "border-transparent text-(--muted) hover:translate-x-1 hover:border-(--primary)/30 hover:bg-linear-to-r hover:from-(--primary) hover:to-burgundy-600 hover:text-white hover:shadow-[0_8px_20px_rgba(104,38,61,0.22)]"
+        }`}
+      >
+        {isActive && (
+          <>
+            <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-sage-300 shadow-[0_0_12px_rgba(181,196,167,0.8)]" />
+            <span className="pointer-events-none absolute inset-0 bg-linear-to-r from-white/10 to-transparent" />
+          </>
+        )}
+
+        <span
+          className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-300 ${
+            isActive
+              ? "bg-white/15 text-white"
+              : "bg-(--glass-surface) text-(--muted) group-hover:rotate-6 group-hover:scale-110 group-hover:bg-white/15 group-hover:text-white"
+          }`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className="size-4.75"
+            aria-hidden="true"
+          >
+            {renderModuleIcon(item.icon)}
+          </svg>
         </span>
 
         <span className="relative min-w-0 truncate">{item.title}</span>
@@ -120,7 +294,6 @@ export function DashboardSidebar({
       >
         {/* Ambient glass lighting */}
         <div className="pointer-events-none absolute -left-24 -top-20 h-64 w-64 rounded-full bg-(--primary)/20 blur-[90px]" />
-
         <div className="pointer-events-none absolute -bottom-20 -right-24 h-64 w-64 rounded-full bg-(--secondary)/15 blur-[90px]" />
 
         {/* Brand */}
@@ -183,11 +356,12 @@ export function DashboardSidebar({
           </div>
         </div>
 
-        {/* Shared navigation registry */}
+        {/* Navigation */}
         <nav
           aria-label="Dashboard navigation"
           className="relative flex-1 space-y-8 overflow-y-auto px-5 py-8"
         >
+          {/* Existing permission-controlled navigation */}
           {navigation.map((group) => (
             <div key={group.id}>
               <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.2em] text-(--muted)">
@@ -196,6 +370,19 @@ export function DashboardSidebar({
 
               <div className="space-y-2">
                 {group.items.map(renderNavigationItem)}
+              </div>
+            </div>
+          ))}
+
+          {/* New module navigation */}
+          {moduleLinks.map((group) => (
+            <div key={group.label}>
+              <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.2em] text-(--muted)">
+                {group.label}
+              </p>
+
+              <div className="space-y-2">
+                {group.items.map(renderModuleLink)}
               </div>
             </div>
           ))}
