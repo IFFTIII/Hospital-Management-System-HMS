@@ -13,22 +13,22 @@ export function LandingFeatureCard({
   index,
 }: LandingFeatureCardProps) {
   return (
-    <article className="group relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-white/20 bg-gradient-to-br from-[#854057] via-[#79364d] to-[#572033] p-2.5 shadow-[0_5px_0_#451829,0_12px_25px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-[#c3d1ae]/70 hover:shadow-[0_8px_0_#451829,0_20px_35px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.3)] sm:rounded-3xl sm:p-3 lg:p-4">
+    <article className="group relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-white/20 bg-linear-to-br from-[#854057] via-[#79364d] to-[#572033] p-2.5 shadow-[0_5px_0_#451829,0_12px_25px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.2)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-[#c3d1ae]/70 hover:shadow-[0_8px_0_#451829,0_20px_35px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.3)] sm:rounded-3xl sm:p-3 lg:p-4">
       {/* Burgundy and sage lighting */}
-      <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[#96aa84]/20 blur-3xl transition-all duration-500 group-hover:bg-[#96aa84]/35" />
+      <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-sage-400/20 blur-3xl transition-all duration-500 group-hover:bg-sage-400//35" />
 
-      <div className="pointer-events-none absolute -bottom-16 -left-12 h-32 w-32 rounded-full bg-[#ad657b]/25 blur-3xl transition-all duration-500 group-hover:bg-[#ad657b]/40" />
+      <div className="pointer-events-none absolute -bottom-16 -left-12 h-32 w-32 rounded-full bg-burgundy-400/25 blur-3xl transition-all duration-500 group-hover:bg-burgundy-400/40" />
 
       {/* Gloss reflection */}
-      <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-linear-to-r from-transparent via-white/60 to-transparent" />
 
       {/* Subtle glass highlight */}
-      <div className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-br from-white/[0.06] via-transparent to-black/[0.08] opacity-80" />
+      <div className="pointer-events-none absolute inset-0 rounded-[inherit] bg-linear-to-br from-white/6 via-transparent to-black/8 opacity-80" />
 
       <div className="relative flex h-full min-h-0 min-w-0 flex-col">
         {/* Icon and feature number */}
         <div className="flex shrink-0 items-center justify-between gap-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#dce8cc]/30 bg-[#96aa84]/20 text-[#dce8cc] shadow-[0_4px_0_rgba(0,0,0,0.2),0_7px_14px_rgba(0,0,0,0.12)] transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-3 group-hover:border-[#dce8cc]/60 group-hover:bg-[#96aa84] group-hover:text-[#34202a] group-hover:shadow-[0_5px_0_#657a55,0_10px_18px_rgba(0,0,0,0.2)] sm:h-10 sm:w-10">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#dce8cc]/30 bg-sage-400/20 text-[#dce8cc] shadow-[0_4px_0_rgba(0,0,0,0.2),0_7px_14px_rgba(0,0,0,0.12)] transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-3 group-hover:border-[#dce8cc]/60 group-hover:bg-sage-400 group-hover:text-[#34202a] group-hover:shadow-[0_5px_0_#657a55,0_10px_18px_rgba(0,0,0,0.2)] sm:h-10 sm:w-10">
             <DashboardIcon name={feature.icon} size={19} />
           </div>
 

@@ -9,9 +9,9 @@ export function LandingDepartments() {
   return (
     <section className="relative isolate flex h-full min-h-0 w-full items-center overflow-hidden bg-transparent py-3 text-white sm:py-4">
       {/* Shared-card-compatible atmospheric lighting */}
-      <div className="pointer-events-none absolute -right-40 -top-20 h-96 w-96 rounded-full bg-[#ad657b]/20 blur-[100px]" />
+      <div className="pointer-events-none absolute -right-40 -top-20 h-96 w-96 rounded-full bg-burgundy-400/20 blur-[100px]" />
 
-      <div className="pointer-events-none absolute -bottom-40 -left-32 h-80 w-80 rounded-full bg-[#96aa84]/10 blur-[100px]" />
+      <div className="pointer-events-none absolute -bottom-40 -left-32 h-80 w-80 rounded-full bg-sage-400//10 blur-[100px]" />
 
       <div className="relative mx-auto grid h-full min-h-0 w-full max-w-7xl grid-cols-1 gap-4 overflow-hidden px-4 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-10 lg:px-10">
         {/* Department introduction */}

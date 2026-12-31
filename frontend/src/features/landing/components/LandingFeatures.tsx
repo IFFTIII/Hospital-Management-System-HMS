@@ -6,9 +6,9 @@ export function LandingFeatures() {
   return (
     <section className="relative flex h-full min-h-0 w-full overflow-hidden bg-transparent py-3 text-white sm:py-4">
       {/* Subtle section lighting that complements the shared card */}
-      <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#ad657b]/20 blur-[100px]" />
+      <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-burgundy-400/20 blur-[100px]" />
 
-      <div className="pointer-events-none absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-[#96aa84]/10 blur-[100px]" />
+      <div className="pointer-events-none absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-sage-400/10 blur-[100px]" />
 
       <div className="relative mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col px-4 sm:px-8 lg:px-10">
         {/* Section heading */}

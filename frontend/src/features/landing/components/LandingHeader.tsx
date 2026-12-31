@@ -28,12 +28,12 @@ export function LandingHeader({
 
   return (
     <header className="relative z-50 flex h-20 w-full shrink-0 items-center px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-7xl [perspective:1200px]">
-        <div className="group relative flex h-[68px] items-center justify-between overflow-hidden rounded-2xl border border-[#d99aaa]/40 bg-gradient-to-br from-[#854057] via-[#68263d] to-[#451829] px-3 shadow-[0_12px_30px_rgba(0,0,0,0.35),0_5px_0_#351321,inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(0,0,0,0.42),0_6px_0_#351321,inset_0_1px_0_rgba(255,255,255,0.25)] sm:px-5 lg:px-7">
+      <div className="mx-auto w-full max-w-7xl perspective:distant">
+        <div className="group relative flex h-17 items-center justify-between overflow-hidden rounded-2xl border border-[#d99aaa]/40 bg-linear-to-br from-[#854057] via-burgundy-700 to-[#451829] px-3 shadow-[0_12px_30px_rgba(0,0,0,0.35),0_5px_0_#351321,inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(0,0,0,0.42),0_6px_0_#351321,inset_0_1px_0_rgba(255,255,255,0.25)] sm:px-5 lg:px-7">
           {/* Glass reflections */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/[0.13] via-transparent to-black/20" />
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-white/13 via-transparent to-black/20" />
           <div className="pointer-events-none absolute -right-20 -top-24 h-48 w-48 rounded-full bg-[#d99aaa]/15 blur-3xl" />
-          <div className="pointer-events-none absolute bottom-0 left-[10%] h-px w-[80%] bg-gradient-to-r from-transparent via-[#f0c4d0]/50 to-transparent" />
+          <div className="pointer-events-none absolute bottom-0 left-[10%] h-px w-[80%] bg-linear-to-r from-transparent via-[#f0c4d0]/50 to-transparent" />
 
           {/* Brand */}
           <Link
@@ -42,7 +42,7 @@ export function LandingHeader({
             className="relative z-10 flex min-w-0 shrink-0 items-center gap-2.5 rounded-xl outline-none transition-transform duration-300 hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-[#f0c4d0] sm:gap-3"
             aria-label="HMS Home"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-gradient-to-br from-[#d99aaa] to-[#ad657b] text-white shadow-[0_5px_12px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.45)] sm:h-11 sm:w-11">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-linear-to-br from-[#d99aaa] to-burgundy-400 text-white shadow-[0_5px_12px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.45)] sm:h-11 sm:w-11">
               <DashboardIcon name="hospital" size={23} />
             </span>
 
@@ -80,7 +80,7 @@ export function LandingHeader({
                     {item.label}
 
                     {isActive && (
-                      <span className="absolute bottom-1 left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-full bg-[#f0c4d0] shadow-[0_0_9px_rgba(240,196,208,0.8)]" />
+                      <span className="absolute bottom-1 left-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-[#f0c4d0] shadow-[0_0_9px_rgba(240,196,208,0.8)]" />
                     )}
                   </button>
                 );
@@ -117,13 +117,13 @@ export function LandingHeader({
                 <button
                   type="button"
                   onClick={() => onNavigate(4)}
-                  className="group/button relative overflow-hidden rounded-xl border border-white/35 bg-gradient-to-br from-[#f0c4d0] to-[#d99aaa] px-3 py-2.5 text-[10px] font-extrabold text-[#451829] shadow-[0_5px_12px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.65)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.7)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-4 sm:text-[11px]"
+                  className="group/button relative overflow-hidden rounded-xl border border-white/35 bg-linear-to-br from-[#f0c4d0] to-[#d99aaa] px-3 py-2.5 text-[10px] font-extrabold text-[#451829] shadow-[0_5px_12px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.65)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.7)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-4 sm:text-[11px]"
                 >
                   <span className="relative z-10 flex items-center gap-1.5">
                     Get started
                     <span aria-hidden="true">→</span>
                   </span>
-                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover/button:translate-x-full" />
+                  <span className="absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover/button:translate-x-full" />
                 </button>
               </>
             )}

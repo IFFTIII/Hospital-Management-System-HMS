@@ -11,9 +11,9 @@ export function LandingFooter({ onNavigate }: LandingFooterProps) {
   return (
     <footer className="relative flex h-full min-h-0 w-full items-center overflow-hidden bg-transparent text-white">
       {/* Subtle shared-card atmosphere */}
-      <div className="pointer-events-none absolute -right-32 -top-28 h-72 w-72 rounded-full bg-[#ad657b]/20 blur-[100px]" />
+      <div className="pointer-events-none absolute -right-32 -top-28 h-72 w-72 rounded-full bg-burgundy-400/20 blur-[100px]" />
 
-      <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-[#96aa84]/10 blur-[100px]" />
+      <div className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-sage-400/10 blur-[100px]" />
 
       <div className="relative mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col justify-center px-4 py-4 sm:px-8 lg:px-10">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:gap-10">
@@ -25,7 +25,7 @@ export function LandingFooter({ onNavigate }: LandingFooterProps) {
               className="group inline-flex items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c3d1ae]"
               aria-label="Return to Home slide"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#dce8cc]/30 bg-gradient-to-br from-[#854057] to-[#572033] text-[#dce8cc] shadow-[0_4px_0_#451829,0_9px_16px_rgba(0,0,0,0.22)] transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#dce8cc]/30 bg-linear-to-br from-[#854057] to-[#572033] text-[#dce8cc] shadow-[0_4px_0_#451829,0_9px_16px_rgba(0,0,0,0.22)] transition-all duration-300 group-hover:-translate-y-1 group-hover:rotate-3">
                 <DashboardIcon name="hospital" size={23} />
               </span>
 

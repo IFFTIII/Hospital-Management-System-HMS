@@ -82,11 +82,11 @@ export function LandingScrollExperience({
           className="relative h-full min-h-0 w-full overflow-hidden bg-transparent text-white"
         >
           {/* Burgundy atmospheric lighting */}
-          <div className="pointer-events-none absolute -right-48 -top-48 h-[35rem] w-[35rem] rounded-full bg-[#ad657b]/30 blur-[110px] motion-safe:animate-[hms-glow_8s_ease-in-out_infinite]" />
+          <div className="pointer-events-none absolute -right-48 -top-48 h-140 w-140 rounded-full bg-burgundy-400]/30 blur-[110px] motion-safe:animate-[hms-glow_8s_ease-in-out_infinite]" />
 
-          <div className="pointer-events-none absolute -bottom-56 -left-40 h-[34rem] w-[34rem] rounded-full bg-[#854057]/35 blur-[110px] motion-safe:animate-[hms-glow_10s_ease-in-out_infinite_reverse]" />
+          <div className="pointer-events-none absolute -bottom-56 -left-40 h-h-136 w-h-136 rounded-full bg-[#854057]/35 blur-[110px] motion-safe:animate-[hms-glow_10s_ease-in-out_infinite_reverse]" />
 
-          <div className="pointer-events-none absolute left-1/2 top-1/2 h-[32rem] w-[32rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ad657b]/15 blur-[120px]" />
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-128 w-lg -translate-x-1/2 -translate-y-1/2 rounded-full bg-burgundy-400]/15 blur-[120px]" />
 
           {/* Decorative grid */}
           <div
@@ -113,7 +113,7 @@ export function LandingScrollExperience({
 
               <h1 className="max-w-2xl text-[clamp(2rem,4.2vw,4.25rem)] leading-[1.04] font-extrabold tracking-tight text-white motion-safe:animate-[hms-slide-copy_900ms_ease_both]">
                 Better hospital management
-                <span className="mt-2 block bg-gradient-to-r from-white via-[#f0c4d0] to-[#d99aaa] bg-clip-text text-transparent">
+                <span className="mt-2 block bg-linear-to-r from-white via-[#f0c4d0] to-[#d99aaa] bg-clip-text text-transparent">
                   starts with organization.
                 </span>
               </h1>
@@ -127,7 +127,7 @@ export function LandingScrollExperience({
               <div className="mt-5 flex flex-wrap items-center gap-3 motion-safe:animate-[hms-slide-copy_1200ms_ease_both]">
                 <Link
                   href="/auth/login"
-                  className="group inline-flex min-h-11 items-center justify-center gap-3 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-[#68263d] shadow-[0_10px_28px_rgba(0,0,0,0.25)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#f5e9ed] hover:shadow-[0_16px_35px_rgba(0,0,0,0.3)] sm:px-5 sm:text-sm"
+                  className="group inline-flex min-h-11 items-center justify-center gap-3 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-burgundy-700 shadow-[0_10px_28px_rgba(0,0,0,0.25)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#f5e9ed] hover:shadow-[0_16px_35px_rgba(0,0,0,0.3)] sm:px-5 sm:text-sm"
                 >
                   Access your workspace
                   <DashboardIcon
@@ -221,13 +221,13 @@ export function LandingScrollExperience({
       className="relative flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden p-2 sm:p-3 lg:p-4"
     >
       {/* One shared 3D landing card */}
-      <div className="relative isolate h-full w-full max-w-[1600px] overflow-hidden rounded-[24px] border border-[#bd8798]/40 bg-burgundy-700 text-white shadow-[0_12px_0_rgba(69,24,41,0.75),0_28px_65px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.16)] [perspective:1600px] sm:rounded-[30px] lg:rounded-[36px]">
+      <div className="relative isolate h-full w-full max-w-[1600px] overflow-hidden rounded-3xl border border-[#bd8798]/40 bg-burgundy-700 text-white shadow-[0_12px_0_rgba(69,24,41,0.75),0_28px_65px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.16)] perspective:[1600px] sm:rounded-[30px] lg:rounded-[36px]">
         {/* Shared Burgundy background lighting */}
-        <div className="pointer-events-none absolute -right-40 -top-40 z-0 h-[32rem] w-[32rem] rounded-full bg-[#ad657b]/25 blur-[110px]" />
+        <div className="pointer-events-none absolute -right-40 -top-40 z-0 h-128 w-lg rounded-full bg-burgundy-400]/25 blur-[110px]" />
 
-        <div className="pointer-events-none absolute -bottom-48 -left-40 z-0 h-[30rem] w-[30rem] rounded-full bg-[#9b6577]/20 blur-[110px]" />
+        <div className="pointer-events-none absolute -bottom-48 -left-40 z-0 h-120 w-120 rounded-full bg-[#9b6577]/20 blur-[110px]" />
 
-        <div className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#854057]/20 blur-[120px]" />
+        <div className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-md w-md -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#854057]/20 blur-[120px]" />
 
         {/* Shared card texture */}
         <div
@@ -253,7 +253,7 @@ export function LandingScrollExperience({
                   isActive
                     ? "visible translate-x-0 scale-100 opacity-100"
                     : isBefore
-                      ? "invisible -translate-x-[85%] scale-[0.92] opacity-0"
+                      ? "invisible translate-x-[85%] scale-[0.92] opacity-0"
                       : "invisible translate-x-[85%] scale-[0.92] opacity-0"
                 }`}
                 style={{
