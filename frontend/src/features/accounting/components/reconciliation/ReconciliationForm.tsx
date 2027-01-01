@@ -1,0 +1,8 @@
+"use client";
+import { useState } from "react";
+import type { Reconciliation } from "../../types/accounting.types";
+export function ReconciliationForm({ accounts,onSubmit }: { accounts:{id:string;name:string}[];onSubmit:(data:Partial<Reconciliation>)=>Promise<void> }) {
+ const [accountId,setAccountId]=useState("");const [date,setDate]=useState("");const [balance,setBalance]=useState("0");const [busy,setBusy]=useState(false);
+ async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);try{await onSubmit({account_id:accountId,statement_date:date,statement_balance:Number(balance)});}finally{setBusy(false);}}
+ return <form onSubmit={submit} className="grid gap-3 rounded-xl border border-(--border) p-4 sm:grid-cols-3"><label className="text-sm">Account<select required value={accountId} onChange={e=>setAccountId(e.target.value)} className="mt-1 w-full rounded-lg border border-(--border) bg-transparent p-2"><option value="">Select</option>{accounts.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><label className="text-sm">Statement date<input required type="date" value={date} onChange={e=>setDate(e.target.value)} className="mt-1 w-full rounded-lg border border-(--border) bg-transparent p-2"/></label><label className="text-sm">Statement balance<input required type="number" step="0.01" value={balance} onChange={e=>setBalance(e.target.value)} className="mt-1 w-full rounded-lg border border-(--border) bg-transparent p-2"/></label><button disabled={busy} className="rounded-lg bg-(--primary) px-4 py-2 text-white sm:col-span-3">{busy?"Saving…":"Start reconciliation"}</button></form>;
+}

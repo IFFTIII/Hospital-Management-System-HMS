@@ -1,0 +1,3 @@
+import type { FinancialStatementRow } from "../../types/accounting.types";
+import { formatAccountingCurrency } from "../../utils/accounting.utils";
+export function IncomeStatement({rows}:{rows:FinancialStatementRow[]}) { const total=rows.reduce((s,r)=>s+r.amount,0);return <section className="space-y-3"><h2 className="text-lg font-bold">Income Statement</h2><div className="rounded-xl border border-(--border)">{rows.map((r,i)=><div key={`${r.label}-${i}`} className="flex justify-between gap-3 border-b border-(--border) p-3 last:border-0"><span>{r.label}</span><strong>{formatAccountingCurrency(r.amount)}</strong></div>)}<div className="flex justify-between p-3 font-bold"><span>Net total</span><span>{formatAccountingCurrency(total)}</span></div></div></section>; }

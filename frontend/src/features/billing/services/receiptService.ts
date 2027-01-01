@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api/api.client";
+import { apiRequest } from "@/lib/api/api-client";
 import type { Receipt } from "../types/receipt.types";
 
 export const receiptService = {

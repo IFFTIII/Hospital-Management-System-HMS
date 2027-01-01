@@ -1,0 +1,3 @@
+import type { CashBankAccount } from "../../types/accounting.types";
+import { formatAccountingCurrency } from "../../utils/accounting.utils";
+export function CashAccountList({ accounts }: { accounts:CashBankAccount[] }) { const rows=accounts.filter(a=>a.account_type==="cash"); return <div className="space-y-2">{rows.map(a=><div key={a.id} className="flex justify-between rounded-xl border border-(--border) p-4"><span>{a.name}</span><strong>{formatAccountingCurrency(a.current_balance,a.currency)}</strong></div>)}{!rows.length&&<p className="text-sm text-(--muted-foreground)">No cash accounts.</p>}</div>; }

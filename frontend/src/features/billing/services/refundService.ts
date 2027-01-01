@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api/api.client";
+import { apiRequest } from "@/lib/api/api-client";
 import type { CreateRefundInput, Refund } from "../types/refund.types";
 
 export const refundService = {

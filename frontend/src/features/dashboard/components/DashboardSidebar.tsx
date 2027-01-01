@@ -22,7 +22,13 @@ interface DashboardSidebarProps {
 type ModuleLink = {
   href: string;
   title: string;
-  icon: "patients" | "appointments" | "reception" | "registration";
+  icon:
+    | "patients"
+    | "appointments"
+    | "reception"
+    | "registration"
+    | "billing"
+    | "accounting";
 };
 
 export function DashboardSidebar({
@@ -139,6 +145,26 @@ export function DashboardSidebar({
         },
       ],
     },
+    {
+      label: "BILLING MANAGEMENT",
+      items: [
+        {
+          href: "/dashboard/billing",
+          title: "Billing",
+          icon: "billing",
+        },
+      ],
+    },
+    {
+      label: "ACCOUNTING MANAGEMENT",
+      items: [
+        {
+          href: "/dashboard/accounting",
+          title: "Accounting",
+          icon: "accounting",
+        },
+      ],
+    },
   ];
 
   const renderModuleIcon = (icon: ModuleLink["icon"]) => {
@@ -216,6 +242,48 @@ export function DashboardSidebar({
               d="M9 10h.01M15 10h.01"
               stroke="currentColor"
               strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </>
+        );
+
+      case "billing":
+        return (
+          <>
+            <rect
+              x="3"
+              y="5"
+              width="18"
+              height="14"
+              rx="2"
+              stroke="currentColor"
+              strokeWidth="1.7"
+            />
+            <path
+              d="M3 10h18M7 15h4M16 15h1"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </>
+        );
+
+      case "accounting":
+        return (
+          <>
+            <rect
+              x="3"
+              y="4"
+              width="18"
+              height="16"
+              rx="2"
+              stroke="currentColor"
+              strokeWidth="1.7"
+            />
+            <path
+              d="M7 8h10M7 12h3M7 16h10M15 11v2"
+              stroke="currentColor"
+              strokeWidth="1.7"
               strokeLinecap="round"
             />
           </>
@@ -374,7 +442,7 @@ export function DashboardSidebar({
             </div>
           ))}
 
-          {/* New module navigation */}
+          {/* Module navigation */}
           {moduleLinks.map((group) => (
             <div key={group.label}>
               <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.2em] text-(--muted)">

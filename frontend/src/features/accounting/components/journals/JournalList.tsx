@@ -1,0 +1,6 @@
+import type { JournalEntry } from "../../types/accounting.types";
+import { JournalStatusBadge } from "./JournalStatusBadge";
+export function JournalList({ journals, onSelect }: { journals: JournalEntry[]; onSelect?: (journal:JournalEntry)=>void }) {
+  if (!journals.length) return <p className="rounded-xl border border-dashed border-(--border) p-6 text-center text-sm text-(--muted-foreground)">No journal entries found.</p>;
+  return <div className="overflow-x-auto rounded-xl border border-(--border)"><table className="w-full min-w-[650px] text-sm"><thead><tr className="bg-(--surface) text-left"><th className="p-3">Entry</th><th className="p-3">Date</th><th className="p-3">Description</th><th className="p-3">Debit</th><th className="p-3">Credit</th><th className="p-3">Status</th></tr></thead><tbody>{journals.map(j=><tr key={j.id} className="border-t border-(--border)"><td className="p-3"><button onClick={()=>onSelect?.(j)} className="font-semibold text-(--primary)">{j.entry_number}</button></td><td className="p-3">{j.entry_date}</td><td className="p-3">{j.description}</td><td className="p-3">{j.total_debit.toFixed(2)}</td><td className="p-3">{j.total_credit.toFixed(2)}</td><td className="p-3"><JournalStatusBadge status={j.status}/></td></tr>)}</tbody></table></div>;
+}

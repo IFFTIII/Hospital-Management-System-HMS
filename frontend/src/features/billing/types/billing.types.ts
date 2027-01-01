@@ -1,12 +1,22 @@
+
 import type { Invoice } from "./invoice.types";
 import type { Payment } from "./payment.types";
 import type { Refund } from "./refund.types";
 
 export interface BillingDashboardSummary {
+  date: string;
+  total_collected: number;
   collected_today: number;
-  pending_invoices: number;
-  paid_invoices: number;
-  refund_requests: number;
+  collected_this_month: number;
+  outstanding_balance: number;
+  total_refunded: number;
+  pending_refunds: number;
+  payment_count_today: number;
+  invoice_count: number;
+  pending_invoice_count: number;
+  partially_paid_invoice_count: number;
+  paid_invoice_count: number;
+  cancelled_invoice_count: number;
 }
 
 export interface PatientBillingData {

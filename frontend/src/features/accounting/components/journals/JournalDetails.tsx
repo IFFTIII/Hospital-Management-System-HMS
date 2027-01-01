@@ -1,0 +1,5 @@
+import type { JournalEntry } from "../../types/accounting.types";
+import { JournalStatusBadge } from "./JournalStatusBadge";
+export function JournalDetails({ journal }: { journal: JournalEntry }) {
+  return <section className="space-y-3 rounded-2xl border border-(--border) bg-(--surface) p-5"><div className="flex flex-wrap justify-between gap-2"><h2 className="text-lg font-bold">{journal.entry_number}</h2><JournalStatusBadge status={journal.status}/></div><p className="text-sm text-(--muted-foreground)">{journal.entry_date} · {journal.description}</p><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left"><th className="p-2">Account</th><th className="p-2">Description</th><th className="p-2">Debit</th><th className="p-2">Credit</th></tr></thead><tbody>{journal.lines.map((line,i)=><tr key={line.id??i} className="border-t border-(--border)"><td className="p-2">{line.account_code} {line.account_name}</td><td className="p-2">{line.description}</td><td className="p-2">{line.debit.toFixed(2)}</td><td className="p-2">{line.credit.toFixed(2)}</td></tr>)}</tbody></table></div></section>;
+}

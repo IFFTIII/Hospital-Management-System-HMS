@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api/api.client";
+import { apiRequest } from "@/lib/api/api-client";
 import type { BillingDashboardSummary, PatientBillingData } from "../types/billing.types";
 
 export const billingService = {

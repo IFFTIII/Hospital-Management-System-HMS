@@ -51,6 +51,21 @@ urlpatterns = [
         include("apps.reception.urls"),
     ),
 
+    # Billing and Payments
+    path(
+        "api/v1/billing/",
+        include("apps.billing.urls"),
+    ),
+    # Accounting and Financial Management
+    path("api/v1/accounting/",
+          include("apps.accounting.urls")
+        ),
+    # Doctor Management
+    path(
+    "api/v1/doctors/",
+    include("apps.doctors.urls"),
+        ),
+
     # OpenAPI Schema
     path(
         "api/v1/schema/",

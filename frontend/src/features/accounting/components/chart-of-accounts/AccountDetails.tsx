@@ -1,0 +1,4 @@
+import type { Account } from "../../types/accounting.types";
+export function AccountDetails({ account }: { account: Account }) {
+  return <section className="rounded-2xl border border-(--border) bg-(--surface) p-5"><h2 className="text-lg font-bold">{account.name}</h2><dl className="mt-4 grid grid-cols-2 gap-4 text-sm"><div><dt className="text-(--muted-foreground)">Code</dt><dd>{account.code}</dd></div><div><dt className="text-(--muted-foreground)">Type</dt><dd className="capitalize">{account.account_type}</dd></div><div><dt className="text-(--muted-foreground)">Normal balance</dt><dd className="capitalize">{account.normal_balance}</dd></div><div><dt className="text-(--muted-foreground)">Status</dt><dd>{account.is_active ? "Active" : "Inactive"}</dd></div></dl>{account.description && <p className="mt-4 text-sm text-(--muted-foreground)">{account.description}</p>}</section>;
+}

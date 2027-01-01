@@ -1,0 +1,9 @@
+"use client";
+import { useState } from "react";
+import type { Account, AccountType } from "../../types/accounting.types";
+export function AccountForm({ initial, onSubmit }: { initial?: Partial<Account>; onSubmit: (data: Partial<Account>) => Promise<void> }) {
+  const [form, setForm] = useState({ code: initial?.code ?? "", name: initial?.name ?? "", account_type: initial?.account_type ?? "asset" as AccountType, description: initial?.description ?? "" });
+  const [busy, setBusy] = useState(false);
+  async function submit(event: React.FormEvent) { event.preventDefault(); setBusy(true); try { await onSubmit(form); } finally { setBusy(false); } }
+  return <form onSubmit={submit} className="space-y-4 rounded-2xl border border-(--border) bg-(--surface) p-5"><label className="block text-sm">Account code<input required value={form.code} onChange={e=>setForm({...form,code:e.target.value})} className="mt-1 w-full rounded-lg border border-(--border) bg-transparent p-3" /></label><label className="block text-sm">Account name<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} className="mt-1 w-full rounded-lg border border-(--border) bg-transparent p-3" /></label><label className="block text-sm">Account type<select value={form.account_type} onChange={e=>setForm({...form,account_type:e.target.value as AccountType})} className="mt-1 w-full rounded-lg border border-(--border) bg-transparent p-3">{["asset","liability","equity","income","expense"].map(x=><option key={x} value={x}>{x}</option>)}</select></label><label className="block text-sm">Description<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})} className="mt-1 w-full rounded-lg border border-(--border) bg-transparent p-3" /></label><button disabled={busy} className="rounded-lg bg-(--primary) px-4 py-2 font-semibold text-white disabled:opacity-50">{busy ? "Saving…" : "Save account"}</button></form>;
+}
