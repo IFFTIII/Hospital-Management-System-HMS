@@ -15,9 +15,7 @@ class IsDoctor(BasePermission):
         if user.is_superuser:
             return True
 
-        return user.groups.filter(
-            name=DOCTOR_GROUP_NAME
-        ).exists()
+        return user.groups.filter(name=DOCTOR_GROUP_NAME).exists()
 
 
 class IsActiveDoctorProfile(BasePermission):
@@ -34,8 +32,8 @@ class IsActiveDoctorProfile(BasePermission):
 
         try:
             return (
-                user.doctor_profile.is_active
-                and user.doctor_profile.user.is_active
+                user.is_active
+                and user.doctor_profile.is_active
             )
         except Exception:
             return False

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,6 +7,7 @@ import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { DashboardShell } from "@/features/dashboard/components/DashboardShell";
+import { DashboardErrorBoundary } from "@/components/shared/DashboardErrorBoundary";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -113,7 +115,9 @@ function AuthenticationUnavailable({
   );
 }
 
-export default function DashboardLayout({ children }: DashboardLayoutProps) {
+export default function DashboardLayout({
+  children,
+}: DashboardLayoutProps) {
   const router = useRouter();
 
   const { authStatus, authError, refreshUser } = useAuth();
@@ -146,7 +150,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     return (
       <AuthenticationUnavailable
         message={
-          authError ?? "The authentication service is temporarily unavailable."
+          authError ??
+          "The authentication service is temporarily unavailable."
         }
         onRetry={() => void handleRetry()}
         isRetrying={isRetrying}
@@ -154,5 +159,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     );
   }
 
-  return <DashboardShell>{children}</DashboardShell>;
+  return (
+    <DashboardErrorBoundary>
+      <DashboardShell>{children}</DashboardShell>
+    </DashboardErrorBoundary>
+  );
 }

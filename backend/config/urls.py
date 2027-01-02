@@ -26,7 +26,11 @@ urlpatterns = [
         "api/v1/auth/",
         include("apps.accounts.urls"),
     ),
-
+    # Administration
+    path(
+        "api/v1/administration/",
+        include("apps.administration.urls"),
+    ),
     # Organization Management
     path(
         "api/v1/organization/",

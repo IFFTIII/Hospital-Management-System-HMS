@@ -60,6 +60,8 @@ PASSWORD_RESET_TIMEOUT = env.int(
 # Installed applications
 INSTALLED_APPS = [
     # HMS applications
+    "common.audit.apps.AuditConfig",
+    "apps.administration.apps.AdministrationConfig",
     "apps.accounts.apps.AccountsConfig",
     "apps.organization.apps.OrganizationConfig",
     "apps.patients.apps.PatientsConfig",

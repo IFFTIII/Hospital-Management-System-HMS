@@ -1,14 +1,19 @@
+
 from django.urls import path
 
 from .views import (
     DoctorDashboardView,
     DoctorMyProfileView,
     DoctorProfileUpdateView,
+    AdminDoctorListCreateView,
+    AdminDoctorDetailView,
+    AdminDoctorStatusView,
 )
 
 app_name = "doctors"
 
 urlpatterns = [
+    # Doctor portal
     path(
         "dashboard/",
         DoctorDashboardView.as_view(),
@@ -23,5 +28,22 @@ urlpatterns = [
         "profile/update/",
         DoctorProfileUpdateView.as_view(),
         name="profile-update",
+    ),
+
+    # Admin doctor management
+    path(
+        "admin/",
+        AdminDoctorListCreateView.as_view(),
+        name="admin-list-create",
+    ),
+    path(
+        "admin/<uuid:id>/",
+        AdminDoctorDetailView.as_view(),
+        name="admin-detail",
+    ),
+    path(
+        "admin/<uuid:doctor_id>/status/",
+        AdminDoctorStatusView.as_view(),
+        name="admin-status",
     ),
 ]

@@ -28,7 +28,8 @@ type ModuleLink = {
     | "reception"
     | "registration"
     | "billing"
-    | "accounting";
+    | "accounting"
+    | "doctors";
 };
 
 export function DashboardSidebar({
@@ -165,29 +166,21 @@ export function DashboardSidebar({
         },
       ],
     },
+    {
+      label: "ADMINISTRATION MANAGEMENT",
+      items: [
+        {
+          href: "/dashboard/administration/doctors",
+          title: "Doctor Management",
+          icon: "doctors",
+        },
+      ],
+    },
   ];
 
   const renderModuleIcon = (icon: ModuleLink["icon"]) => {
     switch (icon) {
       case "patients":
-        return (
-          <>
-            <path
-              d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-3A4.5 4.5 0 0 0 4 18.5V20M10 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M19 8v6M16 11h6"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-            />
-          </>
-        );
-
       case "registration":
         return (
           <>
@@ -285,6 +278,26 @@ export function DashboardSidebar({
               stroke="currentColor"
               strokeWidth="1.7"
               strokeLinecap="round"
+            />
+          </>
+        );
+
+      case "doctors":
+        return (
+          <>
+            <path
+              d="M8 3a3 3 0 0 0-3 3v3a7 7 0 0 0 14 0V6a3 3 0 0 0-3-3"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M12 16v2a3 3 0 0 0 3 3h1M8 3h8M12 6v6M9 9h6"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
           </>
         );
